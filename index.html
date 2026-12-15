@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <title>HangulGo! - 韓国修学旅行ハングル学習アプリ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP, Noto Sans KR & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --k-blue: #2563eb;
+      --k-blue-dark: #1d4ed8;
+      --k-pink: #ec4899;
+      --k-pink-dark: #db2777;
+      --k-green: #58cc02;
+      --k-green-dark: #46a302;
+      --k-sky: #1cb0f6;
+      --k-sky-dark: #1899d6;
+      --k-amber: #f59e0b;
+      --k-amber-dark: #d97706;
+      --k-red: #ff4b4b;
+      --k-red-dark: #ea2b2b;
+    }
+
+    body {
+      font-family: 'Nunito', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+      background-color: #eef2ff;
+      color: #334155;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .kr-font {
+      font-family: 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+    }
+
+    /* Duolingo風の立体ボタン */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .btn-green {
+      background-color: var(--k-green);
+      color: #fff;
+      box-shadow: 0 4px 0 0 var(--k-green-dark);
+    }
+    .btn-green:hover:not(:disabled) { background-color: #61e002; }
+
+    .btn-blue {
+      background-color: var(--k-sky);
+      color: #fff;
+      box-shadow: 0 4px 0 0 var(--k-sky-dark);
+    }
+    .btn-blue:hover:not(:disabled) { background-color: #29b9ff; }
+
+    .btn-pink {
+      background-color: var(--k-pink);
+      color: #fff;
+      box-shadow: 0 4px 0 0 var(--k-pink-dark);
+    }
+
+    .btn-red {
+      background-color: var(--k-red);
+      color: #fff;
+      box-shadow: 0 4px 0 0 var(--k-red-dark);
+    }
+
+    .btn-white {
+      background-color: #ffffff;
+      color: #334155;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 3px 0 0 #e2e8f0;
+    }
+    .btn-white:hover:not(:disabled) { background-color: #f8fafc; }
+    .btn-white.selected {
+      border-color: var(--k-sky);
+      background-color: #e0f2fe;
+      color: #0284c7;
+      box-shadow: 0 3px 0 0 var(--k-sky);
+    }
+
+    /* マイク録音中のパルスアニメーション */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(255, 75, 75, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 75, 75, 0); }
+    }
+    .mic-recording { animation: pulse-ring 1.4s infinite; }
+
+    /* ポップインアニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    /* シェイクアニメーション */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.28s ease-in-out; }
+
+    /* キャラジャンプアニメーション */
+    @keyframes tigerBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.06); }
+      65% { transform: translateY(0) scale(0.96); }
+    }
+    .animate-tiger-bounce { animation: tigerBounce 0.45s ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <!-- アプリ全体コンテナ（モバイルファースト中央寄せ） -->
+  <div id="app" class="w-full max-w-md bg-white min-h-screen flex flex-col shadow-2xl relative overflow-x-hidden">
+
+    <!-- 上部ステータスバー -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-indigo-50 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl" aria-hidden="true">🐯</span>
+        <div>
+          <h1 class="font-black text-base tracking-tight text-indigo-600 leading-none">HangulGo!</h1>
+          <p class="text-[10px] font-bold text-gray-400">韓国修学旅行 ハングル道場</p>
+        </div>
+      </div>
+
+      <!-- ステータスバッジ（ストリーク・クリア数・XP） -->
+      <div class="flex items-center gap-2 text-sm font-extrabold">
+        <div class="flex items-center gap-1 text-orange-500 bg-orange-50 px-2.5 py-1 rounded-xl" title="連続学習日数">
+          <i class="fa-solid fa-fire"></i>
+          <span id="stat-streak">1</span>
+        </div>
+        <div class="flex items-center gap-1 text-indigo-500 bg-indigo-50 px-2.5 py-1 rounded-xl" title="クリア済みステージ">
+          <i class="fa-solid fa-flag-checkered"></i>
+          <span id="stat-cleared">0/8</span>
+        </div>
+        <div class="flex items-center gap-1 text-amber-500 bg-amber-50 px-2.5 py-1 rounded-xl" title="経験値 XP">
+          <i class="fa-solid fa-bolt"></i>
+          <span id="stat-xp">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main id="main-content" class="flex-1 overflow-y-auto pb-24 px-4 pt-4 bg-[#f5f7ff]">
+      <!-- JSで各タブ画面をレンダリング -->
+    </main>
+
+    <!-- 下部タブナビゲーション -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-white border-t-2 border-indigo-50 px-2 py-2 flex justify-around items-center z-30">
+      <button onclick="switchTab('lessons')" data-tab="lessons" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1.5 rounded-2xl transition-colors">
+        <i class="fa-solid fa-map-location-dot text-xl mb-0.5"></i>
+        <span class="text-[11px] font-extrabold">レッスン</span>
+      </button>
+      <button onclick="switchTab('hangul')" data-tab="hangul" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1.5 rounded-2xl transition-colors">
+        <i class="fa-solid fa-font text-xl mb-0.5"></i>
+        <span class="text-[11px] font-extrabold">ハングル道場</span>
+      </button>
+      <button onclick="switchTab('speaking')" data-tab="speaking" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1.5 rounded-2xl transition-colors">
+        <i class="fa-solid fa-microphone text-xl mb-0.5"></i>
+        <span class="text-[11px] font-extrabold">発音テスト</span>
+      </button>
+      <button onclick="switchTab('guide')" data-tab="guide" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1.5 rounded-2xl transition-colors">
+        <i class="fa-solid fa-plane-departure text-xl mb-0.5"></i>
+        <span class="text-[11px] font-extrabold">修学旅行メモ</span>
+      </button>
+    </nav>
+
+    <!-- レッスン実行モーダル（全画面オーバーレイ） -->
+    <div id="lesson-overlay" class="fixed inset-0 z-50 bg-white max-w-md mx-auto hidden flex-col">
+      <!-- レッスン上部プログレスバー -->
+      <div class="px-4 py-4 flex items-center gap-3 border-b border-gray-100">
+        <button onclick="closeLesson()" class="text-gray-400 hover:text-gray-600 p-2 -ml-2" aria-label="閉じる">
+          <i class="fa-solid fa-xmark text-2xl"></i>
+        </button>
+        <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+          <div id="lesson-progress-bar" class="h-full bg-[#58cc02] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+        </div>
+        <div id="lesson-combo-badge" class="hidden items-center gap-1 bg-orange-100 text-orange-600 px-2.5 py-1 rounded-full text-xs font-black shrink-0 animate-pop">
+          <i class="fa-solid fa-fire"></i><span id="lesson-combo-num">0</span>
+        </div>
+        <span id="lesson-step-text" class="text-xs font-extrabold text-gray-400">1/6</span>
+      </div>
+
+      <!-- 問題表示エリア -->
+      <div id="lesson-body" class="flex-1 overflow-y-auto px-5 py-6 flex flex-col"></div>
+
+      <!-- 下部アクション / フィードバックバナー -->
+      <div id="lesson-footer" class="p-4 border-t-2 border-gray-100 bg-white">
+        <button id="lesson-check-btn" onclick="checkCurrentAnswer()" disabled class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base tracking-wider disabled:opacity-40 disabled:cursor-not-allowed">
+          確認する
+        </button>
+      </div>
+    </div>
+
+    <!-- トースト通知（alertの代わり） -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+      メッセージ
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. アプリの状態管理 & localStorage 永続化
+     *************************************************************************/
+    const STORAGE_KEY = 'hangulgo_trip_v1';
+    const isChromeOS = /CrOS/i.test(navigator.userAgent || '');
+
+    const defaultState = {
+      xp: 0,
+      streak: 1,
+      lastStudyDate: new Date().toDateString(),
+      clearedStages: [],
+      currentTab: 'lessons',
+      currentCombo: 0,
+      bestCombo: 0,
+      hangulQuizScore: 0,
+      bestHangulQuizScore: 0,
+      hangulQuizMode: 'vowel',           // 'vowel' | 'syllable'
+      useOnlineVoice: true,              // Chromebook対策：自然なネット韓国語音声をデフォルトON
+      ttsSpeed: isChromeOS ? 1.0 : 0.85,
+      ttsPitch: 1.0,
+      selectedVoiceURI: ''
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState, ...parsed };
+
+        const today = new Date().toDateString();
+        if (merged.lastStudyDate !== today) {
+          const last = new Date(merged.lastStudyDate);
+          const diffDays = Math.round((new Date(today) - last) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) merged.streak += 1;
+          else if (diffDays > 1) merged.streak = 1;
+          merged.lastStudyDate = today;
+        }
+        return merged;
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateHeaderStats();
+    }
+
+    function addXP(amount) {
+      appState.xp += amount;
+      saveState();
+    }
+
+    function updateHeaderStats() {
+      const streakEl = document.getElementById('stat-streak');
+      const clearedEl = document.getElementById('stat-cleared');
+      const xpEl = document.getElementById('stat-xp');
+      if (streakEl) streakEl.textContent = appState.streak;
+      if (clearedEl) clearedEl.textContent = `${appState.clearedStages.length}/${STAGES.length}`;
+      if (xpEl) xpEl.textContent = appState.xp;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    /*************************************************************************
+     * 2. 音声合成（自然なネット韓国語音声 ＋ 端末TTSフォールバック） & 効果音
+     *************************************************************************/
+    let cachedKoVoice = null;
+    let audioCtx = null;
+    let currentOnlineAudio = null;
+    let speechRequestId = 0;
+
+    function getAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function getKoreanVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
+    }
+
+    function pickBestKoreanVoice() {
+      const koVoices = getKoreanVoices();
+      if (!koVoices.length) return null;
+
+      if (appState.selectedVoiceURI) {
+        const matched = koVoices.find(v => v.voiceURI === appState.selectedVoiceURI);
+        if (matched) return matched;
+      }
+
+      const scored = koVoices.map(v => {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        let score = 0;
+        if (lang === 'ko-kr' || lang === 'ko_kr') score += 30;
+        else if (lang.startsWith('ko')) score += 10;
+        if (name.includes('google')) score += 50;
+        if (name.includes('natural') || name.includes('yuna') || name.includes('sora') || name.includes('한국어')) score += 40;
+        if (name.includes('espeak') || name.includes('android')) score -= 60;
+        return { voice: v, score };
+      }).sort((a, b) => b.score - a.score);
+
+      return scored[0].voice;
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedKoVoice = pickBestKoreanVoice();
+        renderVoiceSelectOptions();
+      };
+    }
+
+    function stopAllSpeech() {
+      if (currentOnlineAudio) {
+        try {
+          currentOnlineAudio.pause();
+          currentOnlineAudio.src = '';
+        } catch (e) {}
+        currentOnlineAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakLocalKorean(text, rateOverride = null, pitchOverride = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('このブラウザは音声読み上げに非対応です');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = rateOverride !== null ? rateOverride : appState.ttsSpeed;
+        utter.pitch = pitchOverride !== null ? pitchOverride : appState.ttsPitch;
+        cachedKoVoice = pickBestKoreanVoice();
+        if (cachedKoVoice) utter.voice = cachedKoVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        showToast('音声の再生に失敗しました');
+      }
+    }
+
+    function playOnlineUrlsSequentially(urls, index, rate, reqId, fallbackFn) {
+      if (reqId !== speechRequestId) return;
+      if (index >= urls.length) {
+        fallbackFn();
+        return;
+      }
+
+      const audio = new Audio(urls[index]);
+      audio.playbackRate = Math.min(1.5, Math.max(0.55, rate));
+      audio.preservesPitch = true;
+      currentOnlineAudio = audio;
+
+      let settled = false;
+      const tryNext = () => {
+        if (settled || reqId !== speechRequestId) return;
+        settled = true;
+        playOnlineUrlsSequentially(urls, index + 1, rate, reqId, fallbackFn);
+      };
+
+      const timeoutId = setTimeout(tryNext, 3500);
+      audio.onplaying = () => clearTimeout(timeoutId);
+      audio.onerror = () => {
+        clearTimeout(timeoutId);
+        tryNext();
+      };
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          clearTimeout(timeoutId);
+          tryNext();
+        });
+      }
+    }
+
+    function speakKorean(text, rateOverride = null, pitchOverride = null) {
+      stopAllSpeech();
+      const reqId = ++speechRequestId;
+      const rate = rateOverride !== null ? rateOverride : appState.ttsSpeed;
+
+      if (appState.useOnlineVoice) {
+        const encoded = encodeURIComponent(text);
+        const urls = [
+          `https://dict.youdao.com/dictvoice?audio=${encoded}&le=ko`,
+          `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-ob&q=${encoded}`
+        ];
+        playOnlineUrlsSequentially(urls, 0, rate, reqId, () => {
+          if (reqId === speechRequestId) {
+            speakLocalKorean(text, rateOverride, pitchOverride);
+          }
+        });
+      } else {
+        speakLocalKorean(text, rateOverride, pitchOverride);
+      }
+    }
+
+    function playCorrectSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.16, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    function playWrongSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(155, now + 0.22);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 3. ハングル基礎データ & 合体エンジン（Unicode演算）
+     *************************************************************************/
+    const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const JUNG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+
+    const BASIC_VOWELS = [
+      { jamo: 'ㅏ', sound: '아', roma: 'a', kana: 'ア', tip: '口を大きく開けて「ア」', layout: 'right' },
+      { jamo: 'ㅑ', sound: '야', roma: 'ya', kana: 'ヤ', tip: '棒が2本になると y がついて「ヤ」', layout: 'right' },
+      { jamo: 'ㅓ', sound: '어', roma: 'eo', kana: 'オ(広め)', tip: '「ア」の口で「オ」と言う感じ', layout: 'right' },
+      { jamo: 'ㅕ', sound: '여', roma: 'yeo', kana: 'ヨ(広め)', tip: 'ㅓ に棒が1本増えて「ヨ」', layout: 'right' },
+      { jamo: 'ㅗ', sound: '오', roma: 'o', kana: 'オ(丸め)', tip: '唇を丸くすぼめて「オ」', layout: 'bottom' },
+      { jamo: 'ㅛ', sound: '요', roma: 'yo', kana: 'ヨ(丸め)', tip: 'ㅗ に棒が1本増えて「ヨ」', layout: 'bottom' },
+      { jamo: 'ㅜ', sound: '우', roma: 'u', kana: 'ウ(丸め)', tip: '唇を前に突き出して「ウ」', layout: 'bottom' },
+      { jamo: 'ㅠ', sound: '유', roma: 'yu', kana: 'ユ', tip: 'ㅜ に棒が1本増えて「ユ」', layout: 'bottom' },
+      { jamo: 'ㅡ', sound: '으', roma: 'eu', kana: 'ウ(平ら)', tip: '「イ」の口のまま横に引いて「ウ」', layout: 'bottom' },
+      { jamo: 'ㅣ', sound: '이', roma: 'i', kana: 'イ', tip: 'まっすぐ縦棒＝日本語の「イ」', layout: 'right' }
+    ];
+
+    const BASIC_CONSONANTS = [
+      { jamo: 'ㅇ', roma: '(無音)', kanaRow: ['ア','ヤ','オ','ヨ','オ','ヨ','ウ','ユ','ウ','イ'], tip: '先頭にあるときは音なし！母音をそのまま読む' },
+      { jamo: 'ㄱ', roma: 'g / k', kanaRow: ['カ','キャ','コ','キョ','コ','キョ','ク','キュ','ク','キ'], tip: '語頭はカ行、語中はガ行（カ/ガ）' },
+      { jamo: 'ㄴ', roma: 'n', kanaRow: ['ナ','ニャ','ノ','ニョ','ノ','ニョ','ヌ','ニュ','ヌ','ニ'], tip: 'ナ行の音！L字に似ていて覚えやすい' },
+      { jamo: 'ㄷ', roma: 'd / t', kanaRow: ['タ','テャ','ト','テョ','ト','テョ','トゥ','テュ','トゥ','ティ'], tip: '語頭はタ行、語中はダ行（タ/ダ）' },
+      { jamo: 'ㄹ', roma: 'r / l', kanaRow: ['ラ','リャ','ロ','リョ','ロ','リョ','ル','リュ','ル','リ'], tip: 'ラ行の音！形がカタカナの「ラ」っぽい' },
+      { jamo: 'ㅁ', roma: 'm', kanaRow: ['マ','ミャ','モ','ミョ','モ','ミョ','ム','ミュ','ム','ミ'], tip: 'マ行の音！四角＝マウス（口）の m' },
+      { jamo: 'ㅂ', roma: 'b / p', kanaRow: ['パ','ピャ','ポ','ピョ','ポ','ピョ','プ','ピュ','プ','ピ'], tip: '語頭はパ行、語中はバ行（バケツの形）' },
+      { jamo: 'ㅅ', roma: 's', kanaRow: ['サ','シャ','ソ','ショ','ソ','ショ','ス','シュ','ス','シ'], tip: 'サ行の音！人（ひと）の形に似ている' },
+      { jamo: 'ㅈ', roma: 'j / ch', kanaRow: ['チャ','チャ','チョ','チョ','チョ','チョ','チュ','チュ','チュ','チ'], tip: '語頭はチャ行、語中はジャ行' },
+      { jamo: 'ㅊ', roma: 'ch', kanaRow: ['チャ','チャ','チョ','チョ','チョ','チョ','チュ','チュ','チュ','チ'], tip: 'ㅈに点がついて息を強く出す「チャ」' },
+      { jamo: 'ㅋ', roma: 'k', kanaRow: ['カ','キャ','コ','キョ','コ','キョ','ク','キュ','ク','キ'], tip: 'ㄱに棒が増えて息を強く出す「カ」' },
+      { jamo: 'ㅌ', roma: 't', kanaRow: ['タ','テャ','ト','テョ','ト','テョ','トゥ','テュ','トゥ','ティ'], tip: 'ㄷに棒が増えて息を強く出す「タ」' },
+      { jamo: 'ㅍ', roma: 'p', kanaRow: ['パ','ピャ','ポ','ピョ','ポ','ピョ','プ','ピュ','プ','ピ'], tip: '息を強く出す「パ」（鳥居っぽい形）' },
+      { jamo: 'ㅎ', roma: 'h', kanaRow: ['ハ','ヒャ','ホ','ヒョ','ホ','ヒョ','フ','ヒュ','フ','ヒ'], tip: 'ハ行の音！丸の上に帽子が乗っている形' }
+    ];
+
+    function combineHangul(choJamo, jungJamo) {
+      const choIdx = CHO_LIST.indexOf(choJamo);
+      const jungIdx = JUNG_LIST.indexOf(jungJamo);
+      if (choIdx < 0 || jungIdx < 0) return '';
+      return String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28);
+    }
+
+    function getCombinedReading(choJamo, jungJamo) {
+      const c = BASIC_CONSONANTS.find(x => x.jamo === choJamo);
+      const vIdx = BASIC_VOWELS.findIndex(x => x.jamo === jungJamo);
+      const v = BASIC_VOWELS[vIdx];
+      if (!c || !v) return { roma: '', kana: '' };
+      const romaPrefix = choJamo === 'ㅇ' ? '' : c.roma.split(' / ')[0];
+      return {
+        roma: romaPrefix + v.roma,
+        kana: c.kanaRow[vIdx] || ''
+      };
+    }
+
+    /*************************************************************************
+     * 4. レッスンデータ（UNIT 1: ハングル入門・基本 / UNIT 2: 修学旅行サバイバル）
+     *************************************************************************/
+    const UNITS = [
+      { id: 1, title: 'UNIT 1 ・ ハングル入門＆基本', subtitle: '文字のしくみ・あいさつ・自己紹介', gradient: 'from-[#6366f1] to-[#4f46e5]' },
+      { id: 2, title: 'UNIT 2 ・ 韓国修学旅行サバイバル', subtitle: 'カフェ・買い物・お願い・街の看板', gradient: 'from-[#ec4899] to-[#db2777]' }
+    ];
+
+    const STAGES = [
+      {
+        id: 1,
+        unit: 1,
+        title: 'ハングル母音マスター',
+        subtitle: '아・어・오・우・으・이',
+        icon: 'fa-font',
+        color: 'bg-[#6366f1]',
+        shadow: 'shadow-[0_6px_0_0_#4338ca]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: 'ハングルは「ㅇ（無音）＋母音」で母音を書きます。「아」の読み方は？',
+            hangul: '아',
+            reading: 'a',
+            options: ['ア', 'イ', 'ウ', 'オ'],
+            answerIndex: 0,
+            note: '縦棒の右にちょこんと出た「ㅏ」は「ア」！まずはここから覚えよう。'
+          },
+          {
+            type: 'listen',
+            prompt: '聞こえた母音のハングルを選ぼう',
+            audioText: '이',
+            options: [
+              { hangul: '아', reading: 'a', jp: 'ア' },
+              { hangul: '이', reading: 'i', jp: 'イ' },
+              { hangul: '우', reading: 'u', jp: 'ウ' },
+              { hangul: '오', reading: 'o', jp: 'オ' }
+            ],
+            answerIndex: 1,
+            note: 'まっすぐの縦棒「ㅣ」は日本語の「イ」！一番見分けやすい文字です。'
+          },
+          {
+            type: 'match',
+            prompt: '基本母音と読み方をペアにしよう！',
+            pairs: [
+              { hangul: '아', reading: 'a', jp: 'ア' },
+              { hangul: '이', reading: 'i', jp: 'イ' },
+              { hangul: '오', reading: 'o', jp: 'オ（唇まるめ）' },
+              { hangul: '우', reading: 'u', jp: 'ウ（唇まるめ）' }
+            ],
+            note: '上に突き出る「ㅗ」はオ、下に下がる「ㅜ」はウ！「上オ・下ウ」と覚えよう。'
+          },
+          {
+            type: 'meaning',
+            prompt: '母音だけでできた韓国語！「아이 (a-i)」の意味は？',
+            hangul: '아이',
+            reading: 'a-i',
+            options: ['子ども', 'きゅうり', '牛乳', '理由'],
+            answerIndex: 0,
+            note: '「아（ア）＋이（イ）」で「子ども」。実は母音だけでも単語が作れます！'
+          },
+          {
+            type: 'listen',
+            prompt: 'カフェでも使う単語！「우유 (u-yu：牛乳)」はどれ？',
+            audioText: '우유',
+            options: [
+              { hangul: '아이', reading: 'a-i', jp: '子ども' },
+              { hangul: '오이', reading: 'o-i', jp: 'きゅうり' },
+              { hangul: '우유', reading: 'u-yu', jp: '牛乳' },
+              { hangul: '여우', reading: 'yeo-u', jp: 'きつね' }
+            ],
+            answerIndex: 2,
+            note: 'ㅜ（ウ）に棒がもう1本つくと ㅠ（ユ）になります。バナナウユ（바나나 우유）は韓国コンビニの定番！'
+          },
+          {
+            type: 'order',
+            prompt: '「オ・イ（きゅうり）」になるようにハングルを並べよう',
+            jpPrompt: 'きゅうり（オ・イ）',
+            audioText: '오이',
+            tiles: ['이', '오'],
+            answer: ['오', '이'],
+            readingMap: { '오': 'o', '이': 'i' },
+            note: 'おめでとう！もうハングルの単語が読めて作れるようになったよ！'
+          }
+        ]
+      },
+      {
+        id: 2,
+        unit: 1,
+        title: '子音＋母音の合体！',
+        subtitle: '가・나・다・라・마・바・사',
+        icon: 'fa-puzzle-piece',
+        color: 'bg-[#1cb0f6]',
+        shadow: 'shadow-[0_6px_0_0_#1899d6]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: '「ㄱ (k/g)」＋「ㅏ (a)」＝「가」。読み方はどれ？',
+            hangul: '가',
+            reading: 'ga / ka',
+            options: ['カ / ガ', 'ナ', 'マ', 'サ'],
+            answerIndex: 0,
+            note: 'ハングルはローマ字と同じパズル！子音＋母音で1つの音になります。'
+          },
+          {
+            type: 'match',
+            prompt: '子音＋「ㅏ(a)」の文字と読み方をペアにしよう！',
+            pairs: [
+              { hangul: '가', reading: 'ka / ga', jp: 'カ / ガ' },
+              { hangul: '나', reading: 'na', jp: 'ナ' },
+              { hangul: '마', reading: 'ma', jp: 'マ' },
+              { hangul: '사', reading: 'sa', jp: 'サ' }
+            ],
+            note: '「ㅁ」は四角（口＝マウス）でマ行、「ㅅ」は人の形でサ行と覚えると忘れません！'
+          },
+          {
+            type: 'listen',
+            prompt: '聞こえた単語はどれ？（ヒント：食べ物・飲み物）',
+            audioText: '바나나',
+            options: [
+              { hangul: '바나나', reading: 'ba-na-na', jp: 'バナナ' },
+              { hangul: '라디오', reading: 'ra-di-o', jp: 'ラジオ' },
+              { hangul: '카메라', reading: 'ka-me-ra', jp: 'カメラ' },
+              { hangul: '피아노', reading: 'pi-a-no', jp: 'ピアノ' }
+            ],
+            answerIndex: 0,
+            note: '「바(バ)＋나(ナ)＋나(ナ)」＝バナナ！外来語はハングル練習にピッタリ。'
+          },
+          {
+            type: 'meaning',
+            prompt: '旅行で絶対持っていく「카메라」は日本語で何？',
+            hangul: '카메라',
+            reading: 'ka-me-ra',
+            options: ['カメラ', 'カフェ', 'カレー', 'カバン'],
+            answerIndex: 0,
+            note: 'ㅋ(k)＋ㅏ(a)＝카(カ)、ㅁ(m)＋ㅔ(e)＝메(メ)、ㄹ(r)＋ㅏ(a)＝라(ラ)！'
+          },
+          {
+            type: 'fill',
+            prompt: '「バス（버스）」の1文字目に当てはまるハングルは？',
+            jpPrompt: 'バス（ボ・ス）',
+            sentenceBefore: '',
+            sentenceAfter: '스',
+            audioText: '버스',
+            options: [
+              { hangul: '버', reading: 'beo (ボ)' },
+              { hangul: '나', reading: 'na (ナ)' },
+              { hangul: '마', reading: 'ma (マ)' },
+              { hangul: '하', reading: 'ha (ハ)' }
+            ],
+            answerIndex: 0,
+            note: '韓国のバス停には大きく「버스」と書いてあります！これで読めるね。'
+          },
+          {
+            type: 'order',
+            prompt: '「コーヒー（커피）」になるように並べよう',
+            jpPrompt: 'コーヒー（コ・ピ）',
+            audioText: '커피',
+            tiles: ['피', '커'],
+            answer: ['커', '피'],
+            readingMap: { '커': 'keo (コ)', '피': 'pi (ピ)' },
+            note: '韓国はカフェ大国！「커피（コピ）」は街じゅうで見かける超頻出ワードです。'
+          }
+        ]
+      },
+      {
+        id: 3,
+        unit: 1,
+        title: '基本のあいさつ＆お礼',
+        subtitle: '안녕하세요・감사합니다・죄송합니다',
+        icon: 'fa-hand-sparkles',
+        color: 'bg-[#58cc02]',
+        shadow: 'shadow-[0_6px_0_0_#46a302]',
+        questions: [
+          {
+            type: 'listen',
+            prompt: '韓国の基本のあいさつ！聞こえたのはどれ？',
+            audioText: '안녕하세요',
+            options: [
+              { hangul: '안녕하세요', reading: 'アンニョンハセヨ', jp: 'こんにちは' },
+              { hangul: '감사합니다', reading: 'カムサハムニダ', jp: 'ありがとうございます' },
+              { hangul: '죄송합니다', reading: 'チェソンハムニダ', jp: 'すみません' },
+              { hangul: '잘 먹겠습니다', reading: 'チャル モッケスムニダ', jp: 'いただきます' }
+            ],
+            answerIndex: 0,
+            note: '朝・昼・夜いつでも使える万能あいさつが「안녕하세요（アンニョンハセヨ）」！'
+          },
+          {
+            type: 'meaning',
+            prompt: '「감사합니다 (カムサハムニダ)」の意味はどれ？',
+            hangul: '감사합니다',
+            reading: 'gam-sa-ham-ni-da',
+            options: ['こんにちは', 'ありがとうございます', 'さようなら', 'ごめんなさい'],
+            answerIndex: 1,
+            note: 'お店でもホテルでも笑顔で「감사합니다！」と言えば好印象間違いなし！'
+          },
+          {
+            type: 'match',
+            prompt: '毎日使うあいさつをペアにしよう！',
+            pairs: [
+              { hangul: '안녕하세요', reading: 'アンニョンハセヨ', jp: 'こんにちは' },
+              { hangul: '감사합니다', reading: 'カムサハムニダ', jp: 'ありがとう' },
+              { hangul: '죄송합니다', reading: 'チェソンハムニダ', jp: 'すみません' },
+              { hangul: '네', reading: 'ネ', jp: 'はい' }
+            ],
+            note: '「はい」は「네（ネ）」、「いいえ」は「아니요（アニヨ）」です。'
+          },
+          {
+            type: 'fill',
+            prompt: 'お店を出るときに店員さんに言う「さようなら（安らかにいらしてください）」は？',
+            jpPrompt: 'さようなら（残る人に対して）',
+            sentenceBefore: '안녕히 ',
+            sentenceAfter: '！',
+            audioText: '안녕히 계세요',
+            options: [
+              { hangul: '계세요', reading: 'ケセヨ（いらして）' },
+              { hangul: '가세요', reading: 'カセヨ（行って）' },
+              { hangul: '주세요', reading: 'ジュセヨ（ください）' },
+              { hangul: '보세요', reading: 'ポセヨ（見て）' }
+            ],
+            answerIndex: 0,
+            note: '残る人には「안녕히 계세요」、去る人には「안녕히 가세요」と使い分けます！'
+          },
+          {
+            type: 'meaning',
+            prompt: 'ご飯を食べる前の「잘 먹겠습니다 (チャル モッケスムニダ)」の意味は？',
+            hangul: '잘 먹겠습니다',
+            reading: 'jal meok-get-seum-ni-da',
+            options: ['いただきます', 'お会計お願いします', '辛くしないでください', 'おいしいです'],
+            answerIndex: 0,
+            note: '食べ終わった後の「ごちそうさまでした」は「잘 먹었습니다（チャル モゴッスムニダ）」！'
+          },
+          {
+            type: 'order',
+            prompt: '「はい、ありがとうございます！」を並べよう',
+            jpPrompt: 'はい、ありがとうございます！',
+            audioText: '네 감사합니다',
+            tiles: ['감사합니다', '네'],
+            answer: ['네', '감사합니다'],
+            readingMap: { '네': 'ネ', '감사합니다': 'カムサハムニダ' },
+            note: '韓国ではうなずきながら「네, 감사합니다!」とよく言います。'
+          }
+        ]
+      },
+      {
+        id: 4,
+        unit: 1,
+        title: '自己紹介＆リアクション',
+        subtitle: '일본 사람・고등학생・좋아요・대박',
+        icon: 'fa-face-smile-beam',
+        color: 'bg-[#ce82ff]',
+        shadow: 'shadow-[0_6px_0_0_#a560e8]',
+        questions: [
+          {
+            type: 'listen',
+            prompt: '聞こえた単語はどれ？',
+            audioText: '고등학생',
+            options: [
+              { hangul: '고등학생', reading: 'コドゥンハクセン', jp: '高校生' },
+              { hangul: '선생님', reading: 'ソンセンニム', jp: '先生' },
+              { hangul: '친구', reading: 'チング', jp: '友だち' },
+              { hangul: '일본', reading: 'イルボン', jp: '日本' }
+            ],
+            answerIndex: 0,
+            note: '「고등학생」は漢字で「高等学校生（高等学生）」。日本語と響きが似てるよね！'
+          },
+          {
+            type: 'match',
+            prompt: 'リアクション＆基本単語をペアにしよう！',
+            pairs: [
+              { hangul: '좋아요', reading: 'チョアヨ', jp: 'いいです・好きです' },
+              { hangul: '괜찮아요', reading: 'ケンチャナヨ', jp: '大丈夫です' },
+              { hangul: '진짜요?', reading: 'チンチャヨ？', jp: '本当ですか？' },
+              { hangul: '대박!', reading: 'テバク！', jp: 'やばい・すごい！' }
+            ],
+            note: '「괜찮아요（大丈夫です）」は、お店で袋がいらないときにも「아니요, 괜찮아요」と大活躍！'
+          },
+          {
+            type: 'fill',
+            prompt: '「私は日本人です」になるように空欄を埋めよう',
+            jpPrompt: '私は日本人です。',
+            sentenceBefore: '저는 ',
+            sentenceAfter: ' 사람이에요.',
+            audioText: '저는 일본 사람이에요',
+            options: [
+              { hangul: '일본', reading: 'イルボン（日本）' },
+              { hangul: '한국', reading: 'ハングク（韓国）' },
+              { hangul: '서울', reading: 'ソウル' },
+              { hangul: '부산', reading: 'プサン' }
+            ],
+            answerIndex: 0,
+            note: '「사람（サラム）」は「人」。「일본 사람」で「日本人」になります。'
+          },
+          {
+            type: 'meaning',
+            prompt: '「한국이 좋아요 (ハングギ チョアヨ)」の意味は？',
+            hangul: '한국이 좋아요',
+            reading: 'han-gu-gi jo-a-yo',
+            options: ['韓国が好きです', '韓国は寒いです', '韓国へ行きます', '韓国語が難しいです'],
+            answerIndex: 0,
+            note: '現地の人に「한국이 좋아요!」と言うと、とても喜んでもらえますよ！'
+          },
+          {
+            type: 'meaning',
+            prompt: '「만나서 반갑습니다 (マンナソ パンガプスムニダ)」の意味は？',
+            hangul: '만나서 반갑습니다',
+            reading: 'man-na-seo ban-gap-seum-ni-da',
+            options: ['お会いできて嬉しいです（はじめまして）', 'また会いましょう', 'お元気ですか', '気をつけて帰ってね'],
+            answerIndex: 0,
+            note: '現地の高校生との交流会があるコースなら、ぜひ覚えておきたいフレーズ！'
+          },
+          {
+            type: 'order',
+            prompt: '「私は高校生です」を並べ替えよう',
+            jpPrompt: '私は高校生です。',
+            audioText: '저는 고등학생이에요',
+            tiles: ['고등학생이에요', '저는'],
+            answer: ['저는', '고등학생이에요'],
+            readingMap: { '저는': 'チョヌン（私は）', '고등학생이에요': 'コドゥンハクセンイエヨ' },
+            note: '韓国語は日本語と語順がほぼ同じ（主語＋〜です）なので、慣れるとすごく話しやすい！'
+          }
+        ]
+      },
+      {
+        id: 5,
+        unit: 2,
+        title: 'カフェ＆グルメ注文',
+        subtitle: '이거 주세요・아이스 아메리카노・맛있어요',
+        icon: 'fa-mug-saucer',
+        color: 'bg-[#ec4899]',
+        shadow: 'shadow-[0_6px_0_0_#db2777]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: '旅行で一番使える魔法の言葉！「이거 주세요」の意味は？',
+            hangul: '이거 주세요',
+            reading: 'i-geo ju-se-yo',
+            options: ['これをください', 'これは何ですか', 'いくらですか', '持ち帰りできますか'],
+            answerIndex: 0,
+            note: 'メニューを指さしながら「이거 주세요（イゴ ジュセヨ）」と言えば何でも注文できます！'
+          },
+          {
+            type: 'listen',
+            prompt: '韓国カフェの超定番ドリンク！聞こえたのはどれ？',
+            audioText: '아이스 아메리카노',
+            options: [
+              { hangul: '아이스 아메리카노', reading: 'アイス アメリカーノ', jp: 'アイスコーヒー' },
+              { hangul: '카페 라떼', reading: 'カペ ラッテ', jp: 'カフェラテ' },
+              { hangul: '딸기 주스', reading: 'ッタルギ ジュス', jp: 'いちごジュース' },
+              { hangul: '녹차', reading: 'ノクチャ', jp: '緑茶' }
+            ],
+            answerIndex: 0,
+            note: '韓国では冬でもアイスアメリカーノ（略して「아아：アア」）を飲むのが大人気！'
+          },
+          {
+            type: 'match',
+            prompt: '韓国グルメ＆カフェ単語をペアにしよう！',
+            pairs: [
+              { hangul: '김밥', reading: 'キンパプ', jp: '韓国のり巻き' },
+              { hangul: '떡볶이', reading: 'トッポッキ', jp: 'トッポッキ' },
+              { hangul: '치킨', reading: 'チキン', jp: 'フライドチキン' },
+              { hangul: '물', reading: 'ムル', jp: 'お水' }
+            ],
+            note: 'お水がほしいときは「물 주세요（ムル ジュセヨ）」でバッチリ通じます！'
+          },
+          {
+            type: 'fill',
+            prompt: '「めちゃくちゃおいしいです！」の空欄を埋めよう',
+            jpPrompt: '本当においしいです！',
+            sentenceBefore: '진짜 ',
+            sentenceAfter: '！',
+            audioText: '진짜 맛있어요',
+            options: [
+              { hangul: '맛있어요', reading: 'マシッソヨ（おいしい）' },
+              { hangul: '매워요', reading: 'メウォヨ（辛い）' },
+              { hangul: '비싸요', reading: 'ピッサヨ（高い）' },
+              { hangul: '추워요', reading: 'チュウォヨ（寒い）' }
+            ],
+            answerIndex: 0,
+            note: '「진짜 맛있어요!（チンチャ マシッソヨ！）」は屋台でも食堂でも大活躍します！'
+          },
+          {
+            type: 'meaning',
+            prompt: 'カフェで店員さんに聞かれる「드시고 가세요? / 포장해 주세요」の「포장 (ポジャン)」の意味は？',
+            hangul: '포장해 주세요',
+            reading: 'po-jang-hae ju-se-yo',
+            options: ['テイクアウト（持ち帰り）にしてください', '店内で食べます', '氷を少なめにしてください', 'ストローをください'],
+            answerIndex: 0,
+            note: '「포장（ポジャン）」＝テイクアウト、「먹고 갈게요（モッコ カルケヨ）」＝店内で食べます！'
+          },
+          {
+            type: 'order',
+            prompt: '「これを1つください」を注文しよう',
+            jpPrompt: 'これを1つください。',
+            audioText: '이거 하나 주세요',
+            tiles: ['주세요', '하나', '이거'],
+            answer: ['이거', '하나', '주세요'],
+            readingMap: { '이거': 'イゴ（これ）', '하나': 'ハナ（1つ）', '주세요': 'ジュセヨ（ください）' },
+            note: '2つなら「두 개（トゥゲ）」、3つなら「세 개（セゲ）」に変えるだけでOK！'
+          }
+        ]
+      },
+      {
+        id: 6,
+        unit: 2,
+        title: '明洞・弘大ショッピング',
+        subtitle: '얼마예요・카드 돼요・봉투 주세요',
+        icon: 'fa-bag-shopping',
+        color: 'bg-[#f59e0b]',
+        shadow: 'shadow-[0_6px_0_0_#d97706]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: 'お土産を買うときの必須フレーズ！「얼마예요?」の意味は？',
+            hangul: '얼마예요?',
+            reading: 'eol-ma-ye-yo?',
+            options: ['いくらですか？', 'どこですか？', '試着できますか？', '何時までですか？'],
+            answerIndex: 0,
+            note: '「이거 얼마예요?（これいくらですか？）」は絶対に覚えていこう！'
+          },
+          {
+            type: 'listen',
+            prompt: 'キャッシュレス大国の韓国でよく使う一言！聞こえたのは？',
+            audioText: '카드 돼요',
+            options: [
+              { hangul: '카드 돼요?', reading: 'カドゥ テヨ？', jp: 'カード使えますか？' },
+              { hangul: '현금이에요', reading: 'ヒョングミエヨ', jp: '現金です' },
+              { hangul: '영수증 주세요', reading: 'ヨンスジュン ジュセヨ', jp: 'レシートください' },
+              { hangul: '봉투 주세요', reading: 'ポントゥ ジュセヨ', jp: '袋をください' }
+            ],
+            answerIndex: 0,
+            note: '韓国は屋台以外ほぼカードOK。「〜 돼요?（〜できますか？）」はとても便利！'
+          },
+          {
+            type: 'match',
+            prompt: 'ショッピング単語をペアにしよう！',
+            pairs: [
+              { hangul: '카드', reading: 'カドゥ', jp: 'カード' },
+              { hangul: '봉투', reading: 'ポントゥ', jp: 'レジ袋' },
+              { hangul: '선물', reading: 'ソンムル', jp: 'プレゼント・お土産' },
+              { hangul: '할인', reading: 'ハリン', jp: '割引・セール' }
+            ],
+            note: 'レジで「봉투 필요하세요?（袋いりますか？）」とよく聞かれます。'
+          },
+          {
+            type: 'fill',
+            prompt: '市場などで「少し安くしてください」とお願いするときの空欄は？',
+            jpPrompt: '少し安くしてください！',
+            sentenceBefore: '조금 ',
+            sentenceAfter: ' 주세요!',
+            audioText: '조금 깎아 주세요',
+            options: [
+              { hangul: '깎아', reading: 'ッカッカ（まけて）' },
+              { hangul: '먹어', reading: 'モゴ（食べて）' },
+              { hangul: '찍어', reading: 'ッチゴ（撮って）' },
+              { hangul: '봐', reading: 'パ（見て）' }
+            ],
+            answerIndex: 0,
+            note: 'デパートやコンビニでは使えませんが、市場や個人店では笑顔でチャレンジ！'
+          },
+          {
+            type: 'meaning',
+            prompt: '「예뻐요! (イェッポヨ！)」の意味は？',
+            hangul: '예뻐요!',
+            reading: 'ye-ppeo-yo!',
+            options: ['かわいい・きれい！', 'かっこいい！', '大きい！', '安い！'],
+            answerIndex: 0,
+            note: '雑貨やコスメ、服を見て「와, 예뻐요!（わあ、かわいい！）」と使ってみよう。'
+          },
+          {
+            type: 'order',
+            prompt: '「これ、いくらですか？」を並べよう',
+            jpPrompt: 'これ、いくらですか？',
+            audioText: '이거 얼마예요',
+            tiles: ['얼마예요?', '이거'],
+            answer: ['이거', '얼마예요?'],
+            readingMap: { '이거': 'イゴ（これ）', '얼마예요?': 'オルマエヨ？（いくら？）' },
+            note: '韓国ウォンは「0を1つ取る」とだいたいの日本円になります（例：10,000ウォン≒約1,000〜1,100円）。'
+          }
+        ]
+      },
+      {
+        id: 7,
+        unit: 2,
+        title: '移動・写真・お願い',
+        subtitle: '화장실 어디예요・사진 찍어 주세요・잠시만요',
+        icon: 'fa-camera-retro',
+        color: 'bg-[#00cd9c]',
+        shadow: 'shadow-[0_6px_0_0_#00a67e]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: '旅行中に一番大事な質問！「화장실 어디예요?」の意味は？',
+            hangul: '화장실 어디예요?',
+            reading: 'hwa-jang-sil eo-di-ye-yo?',
+            options: ['トイレはどこですか？', '駅はどこですか？', '集合場所はどこですか？', 'Wi-Fiはどこですか？'],
+            answerIndex: 0,
+            note: '「화장실（化粧室）」＝トイレ、「어디예요?」＝どこですか？の超重要セット！'
+          },
+          {
+            type: 'listen',
+            prompt: '観光地でグループ写真を撮ってもらいたいときの一言は？',
+            audioText: '사진 찍어 주세요',
+            options: [
+              { hangul: '사진 찍어 주세요', reading: 'サジン ッチゴ ジュセヨ', jp: '写真を撮ってください' },
+              { hangul: '잠시만요', reading: 'チャムシマンニョ', jp: 'ちょっと待って／すみません' },
+              { hangul: '도와주세요', reading: 'トワジュセヨ', jp: '助けてください' },
+              { hangul: '천천히 말해 주세요', reading: 'チョンチョニ マレ ジュセヨ', jp: 'ゆっくり話してください' }
+            ],
+            answerIndex: 0,
+            note: '「사진（写真）＋찍어 주세요（撮ってください）」。景福宮やタワーで大活躍！'
+          },
+          {
+            type: 'match',
+            prompt: '街歩きで役立つフレーズをペアにしよう！',
+            pairs: [
+              { hangul: '잠시만요', reading: 'チャムシマンニョ', jp: 'すみません（通るとき・待つとき）' },
+              { hangul: '저기요', reading: 'チョギヨ', jp: 'すみません（店員を呼ぶとき）' },
+              { hangul: '어디예요?', reading: 'オディエヨ？', jp: 'どこですか？' },
+              { hangul: '도와주세요', reading: 'トワジュセヨ', jp: '助けてください' }
+            ],
+            note: '人混みを通るときは「잠시만요」、店員さんを呼ぶときは「저기요!」と使い分けます。'
+          },
+          {
+            type: 'fill',
+            prompt: '「地下鉄の駅はどこですか？」の空欄を埋めよう',
+            jpPrompt: '地下鉄の駅はどこですか？',
+            sentenceBefore: '지하철역이 ',
+            sentenceAfter: '?',
+            audioText: '지하철역이 어디예요',
+            options: [
+              { hangul: '어디예요', reading: 'オディエヨ（どこですか）' },
+              { hangul: '얼마예요', reading: 'オルマエヨ（いくらですか）' },
+              { hangul: '뭐예요', reading: 'ムォエヨ（何ですか）' },
+              { hangul: '누구예요', reading: 'ヌグエヨ（誰ですか）' }
+            ],
+            answerIndex: 0,
+            note: '「지하철（地下鉄）」は漢字の音読みなので日本語とそっくり！'
+          },
+          {
+            type: 'meaning',
+            prompt: '困ったときに使える「한국어 잘 못해요」の意味は？',
+            hangul: '한국어 잘 못해요',
+            reading: 'han-gu-geo jal mo-tae-yo',
+            options: ['韓国語があまり話せません', '韓国語を勉強しています', '日本語は話せますか', 'もう大丈夫です'],
+            answerIndex: 0,
+            note: 'これを伝えると、相手がゆっくり話してくれたり翻訳アプリを使ってくれたりします。'
+          },
+          {
+            type: 'order',
+            prompt: '「すみません、トイレはどこですか？」を並べよう',
+            jpPrompt: 'すみません、トイレはどこですか？',
+            audioText: '저기요 화장실 어디예요',
+            tiles: ['어디예요?', '저기요,', '화장실'],
+            answer: ['저기요,', '화장실', '어디예요?'],
+            readingMap: { '저기요,': 'チョギヨ', '화장실': 'ファジャンシル', '어디예요?': 'オディエヨ？' },
+            note: '韓国のカフェのトイレはレシートに暗証番号が書いてあることもあるので要チェック！'
+          }
+        ]
+      },
+      {
+        id: 8,
+        unit: 2,
+        title: '街の看板ハングル読解！',
+        subtitle: '입구・출구・카페・메뉴・편의점',
+        icon: 'fa-signs-post',
+        color: 'bg-[#ff4b4b]',
+        shadow: 'shadow-[0_6px_0_0_#ea2b2b]',
+        questions: [
+          {
+            type: 'meaning',
+            prompt: 'お店のドアに書いてある「입구 (イプク)」と「출구 (チュルク)」。「출구」はどっち？',
+            hangul: '출구',
+            reading: 'chul-gu',
+            options: ['出口', '入口', '非常口', 'お手洗い'],
+            answerIndex: 0,
+            note: '「출（出）＋구（口）」＝出口！地下鉄やショッピングモールで毎日見ます。'
+          },
+          {
+            type: 'listen',
+            prompt: '街でよく見る看板！聞こえたのはどれ？',
+            audioText: '편의점',
+            options: [
+              { hangul: '편의점', reading: 'ピョニジョム', jp: 'コンビニ' },
+              { hangul: '약국', reading: 'ヤックク', jp: '薬局' },
+              { hangul: '식당', reading: 'シクタン', jp: '食堂' },
+              { hangul: '호텔', reading: 'ホテル', jp: 'ホテル' }
+            ],
+            answerIndex: 0,
+            note: '「편의점（便宜店）」＝コンビニ！GS25やCUなどの看板の横に書いてあります。'
+          },
+          {
+            type: 'match',
+            prompt: '韓国の街で必ず見かける看板をペアにしよう！',
+            pairs: [
+              { hangul: '카페', reading: 'カペ', jp: 'カフェ' },
+              { hangul: '메뉴', reading: 'メニュ', jp: 'メニュー' },
+              { hangul: '화장실', reading: 'ファジャンシル', jp: 'トイレ' },
+              { hangul: '지하철', reading: 'チハチョル', jp: '地下鉄' }
+            ],
+            note: 'ハングルが読めると、街歩きの楽しさが10倍になります！'
+          },
+          {
+            type: 'meaning',
+            prompt: 'ドアに貼ってある「당기세요 (タンギセヨ)」と「미세요 (ミセヨ)」。「미세요」は？',
+            hangul: '미세요',
+            reading: 'mi-se-yo',
+            options: ['押してください (PUSH)', '引いてください (PULL)', '開いています (OPEN)', '準備中 (CLOSED)'],
+            answerIndex: 0,
+            note: '「미세요（押す）」「당기세요（引く）」。お店に入るときにスマートに開けよう！'
+          },
+          {
+            type: 'fill',
+            prompt: '「明洞（ミョンドン）駅」の「駅」を表すハングルは？',
+            jpPrompt: '明洞駅（ミョンドン・ヨク）',
+            sentenceBefore: '명동',
+            sentenceAfter: '',
+            audioText: '명동역',
+            options: [
+              { hangul: '역', reading: 'ヨク（駅）' },
+              { hangul: '관', reading: 'クァン（館）' },
+              { hangul: '동', reading: 'ドン（洞・町）' },
+              { hangul: '길', reading: 'キル（通り）' }
+            ],
+            answerIndex: 0,
+            note: '駅名の最後には必ず「역（ヨク）」がつきます（例：서울역＝ソウル駅、홍대입구역＝弘大入口駅）。'
+          },
+          {
+            type: 'order',
+            prompt: '「韓国旅行、最高！」を完成させよう！',
+            jpPrompt: '韓国旅行、最高！',
+            audioText: '한국 여행 최고',
+            tiles: ['최고!', '여행', '한국'],
+            answer: ['한국', '여행', '최고!'],
+            readingMap: { '한국': 'ハングク（韓国）', '여행': 'ヨヘン（旅行）', '최고!': 'チェゴ！（最高！）' },
+            note: '全8ステージ完走おめでとう！修学旅行でぜひ実際に使ってみよう✈️'
+          }
+        ]
+      }
+    ];
+
+    /* 発音テスト用フレーズ */
+    const SPEAKING_DRILLS = [
+      { hangul: '안녕하세요', reading: 'アンニョンハセヨ', jp: 'こんにちは' },
+      { hangul: '감사합니다', reading: 'カムサハムニダ', jp: 'ありがとうございます' },
+      { hangul: '이거 주세요', reading: 'イゴ ジュセヨ', jp: 'これをください' },
+      { hangul: '얼마예요', reading: 'オルマエヨ', jp: 'いくらですか' },
+      { hangul: '진짜 맛있어요', reading: 'チンチャ マシッソヨ', jp: '本当においしいです' },
+      { hangul: '화장실 어디예요', reading: 'ファジャンシル オディエヨ', jp: 'トイレはどこですか' },
+      { hangul: '사진 찍어 주세요', reading: 'サジン ッチゴ ジュセヨ', jp: '写真を撮ってください' }
+    ];
+
+    /* 韓国修学旅行メモ（コラム） */
+    const GUIDE_LIST = [
+      {
+        id: 1,
+        unlockStage: 0,
+        badge: 'ハングルの秘密',
+        title: 'ハングルは「最強のパズル文字」だった！',
+        content: 'ハングルは難しそうに見えますが、実は15世紀に世宗（セジョン）大王が「誰でも数日で覚えられるように」と科学的に作った文字です！\n・子音は「発音するときの口や舌の形」がモデル（例：ㅁ＝口の形、ㅅ＝歯の形）。\n・ローマ字と同じで「子音＋母音」を合体させるだけ！\nまずは「ハングル道場」の合体ラボで、自分の名前をハングルで作れるか試してみよう！'
+      },
+      {
+        id: 2,
+        unlockStage: 1,
+        badge: '発音のコツ',
+        title: '下に文字がつく「パッチム」ってなに？',
+        content: '「한（ハン）」「국（クク）」のように、文字の下にくっついている子音を「パッチム（支え）」と言います。\n最初は難しく考えず、次の代表3つだけイメージできればOK！\n・下に「ㄴ」→「ン」（例：한＝ハン）\n・下に「ㅁ」→ 口を閉じる「ム/ン」（例：김＝キム）\n・下に「ㅇ」→ 鼻に抜ける「ン」（例：명동＝ミョンドン）\n街の看板を読むときの強力な武器になります！'
+      },
+      {
+        id: 3,
+        unlockStage: 3,
+        badge: '修学旅行ハック',
+        title: '韓国のコンビニ＆カフェで驚かないための豆知識',
+        content: '① レジ袋は基本有料なので「봉투 주세요（袋ください）」かマイバッグが便利！\n② カフェの注文はタッチパネル（キオスク）が多いですが、日本語切替ができるお店も多いです。\n③ 地下鉄やバスに乗るなら「T-moneyカード（日本のSuicaみたいなICカード）」があると超スムーズ！コンビニで買えてチャージもできます。'
+      },
+      {
+        id: 4,
+        unlockStage: 5,
+        badge: 'ことば豆知識',
+        title: '実は日本語とそっくり！漢字語の韓国語',
+        content: '韓国語はもともと漢字由来の言葉がたくさんあるため、発音が日本語とそっくりな単語がいっぱいあります！\n・家族＝가족（カジョク）\n・約束＝약속（ヤクソク）\n・無料＝무료（ムリョ）\n・図書館＝도서관（トソグァン）\n・準備＝준비（チュンビ）\n修学旅行中も「あ、これ日本語と似てる！」を探してみると面白いですよ！'
+      }
+    ];
+
+    /*************************************************************************
+     * 5. 韓国の縁起物トラ「ホランイ」成長システム（全6段階SVG）
+     *************************************************************************/
+    const TIGER_STAGES = [
+      {
+        level: 1, minXP: 0, name: '赤ちゃんホランイ', badge: 'ハングル入門生',
+        cheers: [
+          { ko: '안녕하세요', rd: 'アンニョンハセヨ', jp: 'こんにちは！いっしょにハングルを覚えよう！' },
+          { ko: '화이팅', rd: 'ファイティン！', jp: 'ファイト！1日5分でバッチリだよ！' }
+        ]
+      },
+      {
+        level: 2, minXP: 50, name: 'ちびホランイ', badge: '母音マスター見習い',
+        cheers: [
+          { ko: '좋아요', rd: 'チョアヨ', jp: 'いい調子！文字が読めてきたね！' },
+          { ko: '잘했어요', rd: 'チャレッソヨ', jp: 'よくできたね！その調子！' }
+        ]
+      },
+      {
+        level: 3, minXP: 150, name: '韓服ホランイ', badge: '景福宮デビュー',
+        cheers: [
+          { ko: '대박이에요', rd: 'テバギエヨ', jp: 'すごいよ！どんどんレベルアップしてる！' },
+          { ko: '최고예요', rd: 'チェゴエヨ', jp: '最高だね！修学旅行が楽しみ！' }
+        ]
+      },
+      {
+        level: 4, minXP: 300, name: 'カフェホランイ', badge: '明洞・弘大マスター',
+        cheers: [
+          { ko: '아이스 아메리카노 주세요', rd: 'アイス アメリカーノ ジュセヨ', jp: '韓国カフェでスマートに注文できそう！' },
+          { ko: '진짜 맛있어요', rd: 'チンチャ マシッソヨ', jp: 'おいしいグルメをいっぱい食べよう！' }
+        ]
+      },
+      {
+        level: 5, minXP: 500, name: 'K-POPホランイ', badge: 'ソウル推し活のプロ',
+        cheers: [
+          { ko: '완전 멋있어요', rd: 'ワンジョン モシッソヨ', jp: 'めちゃくちゃかっこいい実力だね！' },
+          { ko: '한국 여행 가자', rd: 'ハングク ヨヘン カジャ', jp: '韓国旅行へレッツゴー！' }
+        ]
+      },
+      {
+        level: 6, minXP: 800, name: '王様ホランイ', badge: '修学旅行エース',
+        cheers: [
+          { ko: '당신은 한국어 천재', rd: 'タンシヌン ハングゴ チョンジェ', jp: 'きみは韓国語の天才だ！現地でも無敵！' },
+          { ko: '즐거운 여행 되세요', rd: 'チュルゴウン ヨヘン テセヨ', jp: '最高の修学旅行にしようね！' }
+        ]
+      }
+    ];
+
+    function getTigerInfo(xp) {
+      let current = TIGER_STAGES[0];
+      let next = TIGER_STAGES[1] || null;
+      for (let i = 0; i < TIGER_STAGES.length; i++) {
+        if (xp >= TIGER_STAGES[i].minXP) {
+          current = TIGER_STAGES[i];
+          next = TIGER_STAGES[i + 1] || null;
+        }
+      }
+      let pct = 100;
+      let toNext = 0;
+      if (next) {
+        const range = next.minXP - current.minXP;
+        const gained = xp - current.minXP;
+        pct = Math.min(100, Math.max(0, Math.round((gained / range) * 100)));
+        toNext = Math.max(0, next.minXP - xp);
+      }
+      return { current, next, pct, toNext };
+    }
+
+    function renderTigerSVG(level, sizeClass = 'w-20 h-20') {
+      let bgAura = '';
+      let headAccessory = '';
+      let bodyAccessory = '';
+
+      if (level === 1) {
+        // 赤ちゃん：ピンクのよだれかけ
+        bodyAccessory = `
+          <path d="M 38 72 Q 50 86 62 72 L 58 84 Q 50 88 42 84 Z" fill="#f472b6" />
+          <circle cx="50" cy="79" r="2.2" fill="#fff" />
+        `;
+      } else if (level === 2) {
+        // ちびトラ：青いスカーフ
+        bodyAccessory = `
+          <path d="M 35 72 Q 50 80 65 72 L 62 80 Q 50 86 38 80 Z" fill="#38bdf8" />
+          <path d="M 54 78 L 62 88 L 53 88 Z" fill="#0284c7" />
+        `;
+      } else if (level === 3) {
+        // 韓服トラ：韓服のリボン（オッコルム）と髪飾り
+        headAccessory = `
+          <circle cx="50" cy="24" r="5" fill="#ec4899" stroke="#be185d" stroke-width="1.5" />
+          <circle cx="50" cy="24" r="2" fill="#fef08a" />
+        `;
+        bodyAccessory = `
+          <path d="M 32 73 Q 50 82 68 73 L 70 90 L 30 90 Z" fill="#ec4899" />
+          <path d="M 42 75 L 50 83 L 58 75" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+          <path d="M 50 81 L 58 89" stroke="#fde047" stroke-width="3" stroke-linecap="round" />
+        `;
+      } else if (level === 4) {
+        // カフェトラ：アイスアメリカーノ持ち
+        bodyAccessory = `
+          <line x1="80" y1="53" x2="77" y2="67" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M 70 65 L 86 65 L 83 87 L 73 87 Z" fill="#78350f" stroke="#451a03" stroke-width="1.6" />
+          <rect x="69" y="63" width="18" height="3.5" rx="1.5" fill="#e2e8f0" />
+          <rect x="74" y="70" width="4" height="4" rx="1" fill="#bae6fd" opacity="0.8" />
+          <rect x="78" y="75" width="4" height="4" rx="1" fill="#bae6fd" opacity="0.8" />
+        `;
+      } else if (level === 5) {
+        // K-POPトラ：サングラス＆キラキラペンライト
+        headAccessory = `
+          <rect x="31" y="43" width="16" height="10" rx="3" fill="#1e293b" />
+          <rect x="53" y="43" width="16" height="10" rx="3" fill="#1e293b" />
+          <line x1="47" y1="47" x2="53" y2="47" stroke="#1e293b" stroke-width="2.5" />
+          <line x1="34" y1="46" x2="39" y2="46" stroke="#38bdf8" stroke-width="1.5" />
+          <line x1="56" y1="46" x2="61" y2="46" stroke="#f472b6" stroke-width="1.5" />
+        `;
+        bodyAccessory = `
+          <rect x="75" y="71" width="5" height="16" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />
+          <circle cx="77.5" cy="64" r="7.5" fill="#c084fc" stroke="#7e22ce" stroke-width="1.5" />
+          <text x="73" y="68" font-size="9">★</text>
+        `;
+      } else if (level >= 6) {
+        // 王様トラ：キラキラオーラ＆王冠＆ロイヤルマント
+        bgAura = `
+          <circle cx="50" cy="52" r="44" fill="#fef9c3" opacity="0.75" />
+          <text x="11" y="24" font-size="11">✨</text>
+          <text x="79" y="25" font-size="11">✨</text>
+        `;
+        headAccessory = `
+          <path d="M 35 28 L 39 14 L 46 22 L 50 11 L 54 22 L 61 14 L 65 28 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.8" stroke-linejoin="round" />
+          <circle cx="50" cy="22" r="2.2" fill="#ec4899" />
+        `;
+        bodyAccessory = `
+          <path d="M 32 73 Q 50 83 68 73 L 71 90 L 29 90 Z" fill="#4f46e5" />
+          <path d="M 43 77 L 50 86 L 57 77" fill="none" stroke="#facc15" stroke-width="2.6" stroke-linecap="round" />
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} select-none" aria-hidden="true">
+          ${bgAura}
+          <!-- 体 -->
+          <ellipse cx="50" cy="80" rx="22" ry="15" fill="#fb923c" stroke="#7c2d12" stroke-width="2.4" />
+          <ellipse cx="50" cy="82" rx="13" ry="10" fill="#fef3c7" />
+          <!-- 手 -->
+          <ellipse cx="29" cy="76" rx="7" ry="5" transform="rotate(-25 29 76)" fill="#fb923c" stroke="#7c2d12" stroke-width="2" />
+          <ellipse cx="71" cy="76" rx="7" ry="5" transform="rotate(25 71 76)" fill="#fb923c" stroke="#7c2d12" stroke-width="2" />
+          <!-- 耳 -->
+          <circle cx="29" cy="30" r="9" fill="#fb923c" stroke="#7c2d12" stroke-width="2.3" />
+          <circle cx="29" cy="30" r="4.5" fill="#fde68a" />
+          <circle cx="71" cy="30" r="9" fill="#fb923c" stroke="#7c2d12" stroke-width="2.3" />
+          <circle cx="71" cy="30" r="4.5" fill="#fde68a" />
+          <!-- 顔 -->
+          <ellipse cx="50" cy="51" rx="26" ry="23" fill="#fb923c" stroke="#7c2d12" stroke-width="2.4" />
+          <!-- トラ模様（おでこ「王」っぽい縞＆ほほ縞） -->
+          <line x1="50" y1="30" x2="50" y2="39" stroke="#7c2d12" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="44" y1="33" x2="56" y2="33" stroke="#7c2d12" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="45" y1="38" x2="55" y2="38" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="26" y1="49" x2="32" y2="50" stroke="#7c2d12" stroke-width="2.3" stroke-linecap="round" />
+          <line x1="27" y1="54" x2="32" y2="54" stroke="#7c2d12" stroke-width="2.3" stroke-linecap="round" />
+          <line x1="74" y1="49" x2="68" y2="50" stroke="#7c2d12" stroke-width="2.3" stroke-linecap="round" />
+          <line x1="73" y1="54" x2="68" y2="54" stroke="#7c2d12" stroke-width="2.3" stroke-linecap="round" />
+          <!-- 口周りの白 -->
+          <ellipse cx="50" cy="60" rx="12" ry="8.5" fill="#fffbeb" />
+          <!-- 目 -->
+          <circle cx="39" cy="49" r="3.4" fill="#1e293b" />
+          <circle cx="61" cy="49" r="3.4" fill="#1e293b" />
+          <circle cx="40.2" cy="47.8" r="1.2" fill="#ffffff" />
+          <circle cx="62.2" cy="47.8" r="1.2" fill="#ffffff" />
+          <!-- ほっぺ -->
+          <ellipse cx="32" cy="57" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.7" />
+          <ellipse cx="68" cy="57" rx="3.8" ry="2.2" fill="#fb7185" opacity="0.7" />
+          <!-- 鼻と口 -->
+          <polygon points="46.5,55 53.5,55 50,59" fill="#7c2d12" />
+          <path d="M 45.5 61.5 Q 50 65.5 54.5 61.5" fill="none" stroke="#7c2d12" stroke-width="2.1" stroke-linecap="round" />
+          ${headAccessory}
+          ${bodyAccessory}
+        </svg>
+      `;
+    }
+
+    let showTigerZukan = false;
+    let tigerSpeechText = null;
+
+    function tapTiger() {
+      const info = getTigerInfo(appState.xp);
+      const pick = info.current.cheers[Math.floor(Math.random() * info.current.cheers.length)];
+      tigerSpeechText = pick;
+
+      const avatar = document.getElementById('tiger-avatar-btn');
+      if (avatar) {
+        avatar.classList.remove('animate-tiger-bounce');
+        void avatar.offsetWidth;
+        avatar.classList.add('animate-tiger-bounce');
+      }
+
+      const bubble = document.getElementById('tiger-speech-bubble');
+      if (bubble) {
+        bubble.innerHTML = `<span class="kr-font text-indigo-600 font-black">${pick.ko}</span> <span class="text-[10px] text-gray-400">(${pick.rd})</span><br>${pick.jp}`;
+        bubble.classList.remove('hidden');
+      }
+      speakKorean(pick.ko);
+    }
+
+    function toggleTigerZukan() {
+      showTigerZukan = !showTigerZukan;
+      renderLessonsTab(document.getElementById('main-content'));
+    }
+
+    /*************************************************************************
+     * 6. タブ切り替え & 各画面レンダリング
+     *************************************************************************/
+    let labCho = 'ㄱ';
+    let labJung = 'ㅏ';
+    let hangulQuizCurrent = null;
+    let hangulQuizAnswered = false;
+    let speakingIndex = 0;
+    let isRecognizing = false;
+    let recognitionInstance = null;
+
+    function switchTab(tabName) {
+      appState.currentTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('bg-indigo-50', isActive);
+        btn.classList.toggle('text-gray-400', !isActive);
+      });
+
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      main.scrollTop = 0;
+
+      if (tabName === 'lessons') renderLessonsTab(main);
+      else if (tabName === 'hangul') renderHangulTab(main);
+      else if (tabName === 'speaking') renderSpeakingTab(main);
+      else if (tabName === 'guide') renderGuideTab(main);
+    }
+
+    /* --- タブ1: レッスンマップ --- */
+    function renderLessonsTab(container) {
+      const totalPct = Math.round((appState.clearedStages.length / STAGES.length) * 100);
+      const tiger = getTigerInfo(appState.xp);
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-pop">
+          <!-- ホランイ育成カード & 連続正解レコード -->
+          <section class="bg-white rounded-3xl p-4 border-2 border-indigo-100 shadow-sm space-y-3">
+            <div class="flex items-center gap-3">
+              <button id="tiger-avatar-btn" onclick="tapTiger()" class="relative shrink-0 bg-amber-50/90 hover:bg-amber-100/70 rounded-2xl p-1.5 border-2 border-amber-100 transition-colors" title="タップして応援してもらおう！">
+                ${renderTigerSVG(tiger.current.level, 'w-20 h-20')}
+                <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">
+                  Lv.${tiger.current.level}
+                </span>
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-black bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">${tiger.current.badge}</span>
+                  <button onclick="toggleTigerZukan()" class="text-[10px] font-black text-indigo-600 hover:underline">
+                    <i class="fa-solid fa-paw mr-0.5"></i>${showTigerZukan ? '図鑑をとじる' : '成長図鑑'}
+                  </button>
+                </div>
+                <h2 class="text-base font-black text-gray-800 mt-1 leading-tight">${tiger.current.name}</h2>
+
+                <div class="mt-2">
+                  <div class="flex items-center justify-between text-[10px] font-extrabold text-gray-500 mb-1">
+                    <span>${tiger.next ? `次の進化まで あと ${tiger.toNext} XP` : '最高ランク達成！👑'}</span>
+                    <span class="text-indigo-600">${tiger.pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#6366f1] to-[#ec4899] rounded-full transition-all duration-500" style="width: ${tiger.pct}%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tiger-speech-bubble" class="${tigerSpeechText ? '' : 'hidden'} bg-indigo-50 border border-indigo-100 rounded-2xl px-3 py-2 text-xs font-bold text-gray-700 leading-snug animate-pop">
+              ${tigerSpeechText ? `<span class="kr-font text-indigo-600 font-black">${tigerSpeechText.ko}</span> <span class="text-[10px] text-gray-400">(${tigerSpeechText.rd})</span><br>${tigerSpeechText.jp}` : ''}
+            </div>
+            ${!tigerSpeechText ? `<p class="text-[10px] font-bold text-gray-400 text-center -mt-1">👆 ホランイをタップすると韓国語で応援してくれるよ！</p>` : ''}
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="bg-orange-50/90 border border-orange-100 rounded-2xl py-2 px-2 text-center">
+                <div class="text-[10px] font-black text-orange-500">今の連続正解</div>
+                <div class="text-base font-black text-orange-600 mt-0.5"><i class="fa-solid fa-fire mr-0.5 text-xs"></i>${appState.currentCombo}</div>
+              </div>
+              <div class="bg-amber-50/90 border border-amber-100 rounded-2xl py-2 px-2 text-center">
+                <div class="text-[10px] font-black text-amber-600">最高連続正解</div>
+                <div class="text-base font-black text-amber-600 mt-0.5"><i class="fa-solid fa-crown mr-0.5 text-xs"></i>${appState.bestCombo}</div>
+              </div>
+              <div class="bg-indigo-50/90 border border-indigo-100 rounded-2xl py-2 px-2 text-center">
+                <div class="text-[10px] font-black text-indigo-600">ステージ達成</div>
+                <div class="text-base font-black text-indigo-600 mt-0.5">${totalPct}%</div>
+              </div>
+            </div>
+
+            ${showTigerZukan ? `
+              <div class="pt-3 border-t-2 border-gray-100 animate-pop">
+                <div class="text-xs font-black text-gray-700 mb-2"><i class="fa-solid fa-book-bookmark text-indigo-500 mr-1"></i>ホランイ成長図鑑（全6段階）</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${TIGER_STAGES.map(st => {
+                    const unlocked = appState.xp >= st.minXP;
+                    const isCurrent = tiger.current.level === st.level;
+                    return `
+                      <div class="rounded-2xl p-2 text-center border-2 ${isCurrent ? 'border-indigo-500 bg-indigo-50/60' : unlocked ? 'border-gray-100 bg-gray-50/70' : 'border-dashed border-gray-200 bg-gray-50/40 opacity-60'}">
+                        <div class="flex justify-center ${unlocked ? '' : 'grayscale brightness-75 opacity-40'}">
+                          ${renderTigerSVG(st.level, 'w-14 h-14')}
+                        </div>
+                        <div class="text-[10px] font-black text-gray-800 mt-1 truncate">${unlocked ? st.name : '？？？'}</div>
+                        <div class="text-[9px] font-bold text-gray-400">Lv.${st.level} (${st.minXP} XP~)</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          ${UNITS.map(unit => {
+            const unitStages = STAGES.filter(s => s.unit === unit.id);
+            const unitCleared = unitStages.filter(s => appState.clearedStages.includes(s.id)).length;
+            const unitPct = Math.round((unitCleared / unitStages.length) * 100);
+
+            return `
+              <div class="space-y-5">
+                <section class="bg-gradient-to-r ${unit.gradient} rounded-3xl p-4 text-white shadow-md">
+                  <div class="flex items-center justify-between mb-2">
+                    <div>
+                      <p class="text-[11px] font-bold text-white/80">${unit.title}</p>
+                      <h2 class="text-base font-black">${unit.subtitle}</h2>
+                    </div>
+                    <div class="bg-white/20 px-3 py-1.5 rounded-2xl text-xs font-black shrink-0">${unitPct}%</div>
+                  </div>
+                  <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-[#ffc800] rounded-full transition-all duration-500" style="width: ${unitPct}%;"></div>
+                  </div>
+                </section>
+
+                <section class="py-1 flex flex-col items-center gap-6 relative">
+                  ${unitStages.map((stage, idx) => {
+                    const isCleared = appState.clearedStages.includes(stage.id);
+                    const offsetClass = idx % 3 === 1 ? 'translate-x-8' : idx % 3 === 2 ? '-translate-x-8' : '';
+                    return `
+                      <div class="flex flex-col items-center ${offsetClass}">
+                        <button onclick="startLesson(${stage.id})" class="btn-3d relative w-20 h-20 rounded-full ${stage.color} ${stage.shadow} text-white flex items-center justify-center text-2xl">
+                          <i class="fa-solid ${stage.icon}"></i>
+                          ${isCleared ? `
+                            <span class="absolute -top-1 -right-1 w-7 h-7 bg-[#ffc800] text-[#7a4f00] rounded-full border-2 border-white flex items-center justify-center text-xs font-black shadow">
+                              <i class="fa-solid fa-check"></i>
+                            </span>
+                          ` : ''}
+                        </button>
+                        <div class="mt-2 text-center bg-white px-3.5 py-1.5 rounded-2xl border-2 border-gray-100 shadow-sm">
+                          <div class="text-xs font-black text-gray-800">Stage ${stage.id}: ${stage.title}</div>
+                          <div class="kr-font text-[10px] font-bold text-gray-400">${stage.subtitle} ・ 全${stage.questions.length}問</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </section>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* --- タブ2: ハングル道場（合体ラボ・基本母音/子音・読み分けクイズ・音声設定） --- */
+    function renderVoiceSelectOptions() {
+      const sel = document.getElementById('voice-select-box');
+      if (!sel) return;
+      const voices = getKoreanVoices();
+      sel.innerHTML = [
+        `<option value="">自動（Google音声を優先）</option>`,
+        ...voices.map(v => {
+          const selected = appState.selectedVoiceURI === v.voiceURI ? 'selected' : '';
+          return `<option value="${v.voiceURI.replace(/"/g, '&quot;')}" ${selected}>${v.name} (${v.lang})</option>`;
+        })
+      ].join('');
+    }
+
+    function renderHangulTab(container) {
+      const combined = combineHangul(labCho, labJung);
+      const reading = getCombinedReading(labCho, labJung);
+      const choObj = BASIC_CONSONANTS.find(c => c.jamo === labCho);
+      const jungObj = BASIC_VOWELS.find(v => v.jamo === labJung);
+
+      const speeds = [
+        { val: 0.65, label: 'ゆっくり' },
+        { val: 0.85, label: '少しゆっくり' },
+        { val: 1.0, label: 'ふつう' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-pop">
+          <!-- ① ハングル合体ラボ -->
+          <section class="bg-white rounded-3xl p-4 border-2 border-indigo-100 shadow-sm space-y-4">
+            <div>
+              <span class="inline-block text-[10px] font-black bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full mb-1">初学者におすすめ！</span>
+              <h2 class="text-base font-black text-gray-800"><i class="fa-solid fa-puzzle-piece text-indigo-500 mr-1.5"></i>ハングル合体ラボ</h2>
+              <p class="text-[11px] font-bold text-gray-400">子音と母音を1つずつ選んで、ハングルの仕組みを体感しよう！</p>
+            </div>
+
+            <!-- 合体結果ディスプレイ -->
+            <div class="bg-gradient-to-br from-indigo-50 to-pink-50 border-2 border-indigo-100 rounded-3xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-lg font-black text-gray-500">
+                <span class="kr-font bg-white px-3 py-1.5 rounded-xl border border-indigo-200 text-indigo-600">${labCho}</span>
+                <span>＋</span>
+                <span class="kr-font bg-white px-3 py-1.5 rounded-xl border border-pink-200 text-pink-600">${labJung}</span>
+                <span>＝</span>
+              </div>
+              <button onclick="speakKorean('${combined}')" class="btn-3d btn-white px-5 py-2.5 rounded-2xl flex items-center gap-3 border-indigo-200">
+                <span class="kr-font text-4xl font-black text-gray-800 leading-none">${combined}</span>
+                <div class="text-left">
+                  <div class="text-sm font-black text-indigo-600">${reading.kana}</div>
+                  <div class="text-[10px] font-extrabold text-gray-400">${reading.roma}</div>
+                </div>
+                <i class="fa-solid fa-volume-high text-indigo-500 text-sm"></i>
+              </button>
+            </div>
+
+            <div class="bg-gray-50 rounded-2xl px-3 py-2 text-[11px] font-bold text-gray-600 leading-relaxed">
+              <div><span class="text-indigo-600 font-black">子音 ${labCho}：</span>${choObj ? choObj.tip : ''}</div>
+              <div><span class="text-pink-600 font-black">母音 ${labJung}：</span>${jungObj ? jungObj.tip : ''}</div>
+            </div>
+
+            <!-- 子音セレクター（14個） -->
+            <div>
+              <div class="text-[11px] font-black text-indigo-600 mb-1.5">1. 子音（しいん）をえらぶ</div>
+              <div class="grid grid-cols-7 gap-1.5">
+                ${BASIC_CONSONANTS.map(c => `
+                  <button onclick="selectLabCho('${c.jamo}')" class="btn-3d py-2 rounded-xl text-center ${labCho === c.jamo ? 'btn-blue' : 'btn-white'}">
+                    <div class="kr-font text-base font-black leading-none">${c.jamo}</div>
+                    <div class="text-[9px] font-bold mt-0.5 ${labCho === c.jamo ? 'text-white/90' : 'text-gray-400'}">${c.jamo === 'ㅇ' ? '無音' : c.roma.split(' / ')[0]}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 母音セレクター（10個） -->
+            <div>
+              <div class="text-[11px] font-black text-pink-600 mb-1.5">2. 母音（ぼいん）をえらぶ</div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${BASIC_VOWELS.map(v => `
+                  <button onclick="selectLabJung('${v.jamo}')" class="btn-3d py-2 rounded-xl text-center ${labJung === v.jamo ? 'btn-pink' : 'btn-white'}">
+                    <div class="kr-font text-base font-black leading-none">${v.jamo}</div>
+                    <div class="text-[9px] font-bold mt-0.5 ${labJung === v.jamo ? 'text-white/90' : 'text-gray-400'}">${v.kana}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- ② 基本母音10個 タップ一覧 -->
+          <section class="bg-white rounded-3xl p-4 border-2 border-gray-100 shadow-sm">
+            <h2 class="text-base font-black text-gray-800 mb-1"><i class="fa-solid fa-volume-high text-pink-500 mr-1.5"></i>基本母音10個（タップで発音）</h2>
+            <p class="text-[11px] font-bold text-gray-400 mb-3">まずはこの10個の音と形を耳と目で覚えよう！</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${BASIC_VOWELS.map(v => `
+                <button onclick="speakKorean('${v.sound}')" class="btn-3d btn-white p-3 rounded-2xl text-left flex items-center justify-between">
+                  <div>
+                    <div class="flex items-baseline gap-1.5">
+                      <span class="kr-font text-2xl font-black text-gray-800">${v.sound}</span>
+                      <span class="text-xs font-black text-pink-600">${v.kana} (${v.roma})</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-gray-400 mt-0.5">${v.tip}</div>
+                  </div>
+                  <i class="fa-solid fa-play text-[10px] text-pink-400 shrink-0 ml-1"></i>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- ③ ハングル読み分けクイズ -->
+          <section class="bg-white rounded-3xl p-4 border-2 border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-black text-gray-800"><i class="fa-solid fa-headphones text-indigo-500 mr-1.5"></i>ハングル聞き分けクイズ</h2>
+                <p class="text-[11px] font-bold text-gray-500">
+                  連続正解：<span class="text-indigo-600 font-black">${appState.hangulQuizScore}問</span>
+                  <span class="text-gray-300 mx-1">/</span>
+                  最高：<span class="text-amber-600 font-black">${appState.bestHangulQuizScore}問</span>
+                </p>
+              </div>
+              <div class="flex bg-gray-100 p-1 rounded-xl text-[11px] font-black">
+                <button onclick="setHangulQuizMode('vowel')" class="px-2.5 py-1 rounded-lg transition-colors ${appState.hangulQuizMode === 'vowel' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-400'}">基本母音</button>
+                <button onclick="setHangulQuizMode('syllable')" class="px-2.5 py-1 rounded-lg transition-colors ${appState.hangulQuizMode === 'syllable' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-400'}">合体文字</button>
+              </div>
+            </div>
+            <div id="hangul-quiz-box"></div>
+          </section>
+
+          <!-- ④ 音声設定（Chromebook対策） -->
+          <section class="bg-white rounded-3xl p-4 border-2 border-gray-100 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-black text-gray-800"><i class="fa-solid fa-sliders text-sky-500 mr-1.5"></i>音声設定（Chromebook対策）</h2>
+              <button onclick="speakKorean('안녕하세요')" class="text-[11px] font-black text-sky-600 bg-sky-50 px-2.5 py-1 rounded-xl">
+                <i class="fa-solid fa-volume-high mr-1"></i>テスト再生
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setUseOnlineVoice(true)" class="btn-3d py-2.5 px-2 rounded-xl text-xs font-black ${appState.useOnlineVoice ? 'btn-green' : 'btn-white'}">
+                <i class="fa-solid fa-globe mr-1"></i>自然なネット音声
+              </button>
+              <button onclick="setUseOnlineVoice(false)" class="btn-3d py-2.5 px-2 rounded-xl text-xs font-black ${!appState.useOnlineVoice ? 'btn-blue' : 'btn-white'}">
+                <i class="fa-solid fa-laptop mr-1"></i>端末の標準音声
+              </button>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-extrabold text-gray-500">スピード</span>
+                <span class="text-[11px] font-extrabold text-sky-600">${appState.ttsSpeed}x</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                ${speeds.map(sp => `
+                  <button onclick="setTtsSpeed(${sp.val})" class="btn-3d py-2 rounded-xl text-xs font-black ${appState.ttsSpeed === sp.val ? 'btn-blue' : 'btn-white'}">
+                    ${sp.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="${appState.useOnlineVoice ? 'opacity-50' : ''}">
+              <label for="voice-select-box" class="block text-[11px] font-extrabold text-gray-500 mb-1">端末の読み上げ音声（標準音声モード時）</label>
+              <select id="voice-select-box" onchange="setSelectedVoice(this.value)" class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-700"></select>
+            </div>
+          </section>
+        </div>
+      `;
+
+      renderVoiceSelectOptions();
+      if (!hangulQuizCurrent) generateHangulQuiz();
+      else renderHangulQuizBox();
+    }
+
+    function selectLabCho(jamo) {
+      labCho = jamo;
+      renderHangulTab(document.getElementById('main-content'));
+      speakKorean(combineHangul(labCho, labJung));
+    }
+
+    function selectLabJung(jamo) {
+      labJung = jamo;
+      renderHangulTab(document.getElementById('main-content'));
+      speakKorean(combineHangul(labCho, labJung));
+    }
+
+    function setUseOnlineVoice(useOnline) {
+      appState.useOnlineVoice = useOnline;
+      saveState();
+      renderHangulTab(document.getElementById('main-content'));
+      showToast(useOnline ? '自然なネット音声に切り替えました' : '端末の標準音声に切り替えました');
+      speakKorean('안녕하세요');
+    }
+
+    function setTtsSpeed(speed) {
+      appState.ttsSpeed = speed;
+      saveState();
+      renderHangulTab(document.getElementById('main-content'));
+      showToast(`再生スピードを ${speed}x にしました`);
+      speakKorean('안녕하세요');
+    }
+
+    function setSelectedVoice(uri) {
+      appState.selectedVoiceURI = uri;
+      cachedKoVoice = pickBestKoreanVoice();
+      saveState();
+      showToast('読み上げ音声を変更しました');
+      speakKorean('안녕하세요');
+    }
+
+    /* ハングル聞き分けクイズロジック */
+    function setHangulQuizMode(mode) {
+      appState.hangulQuizMode = mode;
+      saveState();
+      generateHangulQuiz();
+      renderHangulTab(document.getElementById('main-content'));
+    }
+
+    function generateHangulQuiz() {
+      let pool = [];
+      if (appState.hangulQuizMode === 'vowel') {
+        pool = BASIC_VOWELS.map(v => ({ char: v.sound, reading: `${v.kana} (${v.roma})` }));
+      } else {
+        const chos = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅎ'];
+        const jungs = ['ㅏ','ㅓ','ㅗ','ㅜ','ㅣ'];
+        chos.forEach(c => {
+          jungs.forEach(j => {
+            const rd = getCombinedReading(c, j);
+            pool.push({ char: combineHangul(c, j), reading: `${rd.kana} (${rd.roma})` });
+          });
+        });
+      }
+      const shuffled = shuffleArray(pool);
+      const options = shuffled.slice(0, 4);
+      const answerIndex = Math.floor(Math.random() * 4);
+      hangulQuizCurrent = { options, answerIndex };
+      hangulQuizAnswered = false;
+      renderHangulQuizBox();
+    }
+
+    function playHangulQuizAudio() {
+      if (!hangulQuizCurrent) return;
+      const ans = hangulQuizCurrent.options[hangulQuizCurrent.answerIndex];
+      speakKorean(ans.char);
+    }
+
+    function renderHangulQuizBox(feedbackHtml = '') {
+      const box = document.getElementById('hangul-quiz-box');
+      if (!box || !hangulQuizCurrent) return;
+
+      box.innerHTML = `
+        <div class="bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-xs font-black text-indigo-800">聞こえた文字を選ぼう！</div>
+            <button onclick="playHangulQuizAudio()" class="btn-3d btn-blue px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high"></i> 音を聴く
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            ${hangulQuizCurrent.options.map((opt, idx) => `
+              <button onclick="answerHangulQuiz(${idx})" ${hangulQuizAnswered ? 'disabled' : ''} class="btn-3d btn-white py-3 rounded-xl text-center disabled:opacity-60">
+                <div class="kr-font text-2xl font-black text-gray-800">${opt.char}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function answerHangulQuiz(selectedIdx) {
+      if (!hangulQuizCurrent || hangulQuizAnswered) return;
+      hangulQuizAnswered = true;
+      const isCorrect = selectedIdx === hangulQuizCurrent.answerIndex;
+      const ans = hangulQuizCurrent.options[hangulQuizCurrent.answerIndex];
+
+      if (isCorrect) {
+        appState.hangulQuizScore += 1;
+        if (appState.hangulQuizScore > appState.bestHangulQuizScore) {
+          appState.bestHangulQuizScore = appState.hangulQuizScore;
+        }
+        addXP(5);
+        playCorrectSound();
+      } else {
+        appState.hangulQuizScore = 0;
+        saveState();
+        playWrongSound();
+      }
+
+      const feedbackHtml = `
+        <div class="mt-3 p-3 rounded-xl ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} animate-pop">
+          <div class="font-black text-xs mb-1">
+            ${isCorrect ? `<i class="fa-solid fa-circle-check mr-1"></i>正解！ +5 XP ${appState.hangulQuizScore >= 2 ? `（🔥${appState.hangulQuizScore}連続！）` : ''}` : '<i class="fa-solid fa-circle-xmark mr-1"></i>おしい！'}
+          </div>
+          <div class="text-xs font-bold mb-2.5">答え：<span class="kr-font text-sm font-black">${ans.char}</span>（${ans.reading}）</div>
+          <div class="flex gap-2">
+            <button onclick="playHangulQuizAudio()" class="btn-3d btn-white flex-1 py-2 rounded-xl text-xs font-black">
+              <i class="fa-solid fa-rotate-right mr-1"></i>もう一度聞く
+            </button>
+            <button onclick="nextHangulQuiz()" class="btn-3d btn-green flex-1 py-2 rounded-xl text-xs font-black">
+              次の問題へ
+            </button>
+          </div>
+        </div>
+      `;
+      renderHangulQuizBox(feedbackHtml);
+    }
+
+    function nextHangulQuiz() {
+      generateHangulQuiz();
+      setTimeout(() => playHangulQuizAudio(), 150);
+    }
+
+    /* --- タブ3: 発音テスト（Web Speech API ko-KR） --- */
+    function renderSpeakingTab(container) {
+      const drill = SPEAKING_DRILLS[speakingIndex];
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-pop">
+          <section class="bg-white rounded-3xl p-5 border-2 border-gray-100 shadow-sm text-center">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[11px] font-black bg-pink-50 text-pink-600 px-3 py-1 rounded-full">
+                フレーズ ${speakingIndex + 1} / ${SPEAKING_DRILLS.length}
+              </span>
+              <div class="flex gap-1.5">
+                <button onclick="changeSpeakingDrill(-1)" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center">
+                  <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button onclick="changeSpeakingDrill(1)" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center">
+                  <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="py-4 px-3 bg-indigo-50/50 rounded-2xl border-2 border-indigo-100 mb-5">
+              <div class="kr-font text-3xl font-black text-gray-800 mb-1">${drill.hangul}</div>
+              <div class="text-sm font-extrabold text-indigo-600 mb-1">${drill.reading}</div>
+              <div class="text-xs font-bold text-gray-500">${drill.jp}</div>
+              <button onclick="speakKorean('${drill.hangul}')" class="mt-3 btn-3d btn-blue px-4 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-volume-high"></i> お手本を聴く
+              </button>
+            </div>
+
+            ${SpeechRec ? `
+              <div class="flex flex-col items-center">
+                <button id="mic-btn" onclick="toggleSpeechRecognition()" class="btn-3d ${isRecognizing ? 'btn-red mic-recording' : 'btn-green'} w-24 h-24 rounded-full flex flex-col items-center justify-center gap-1 mb-3">
+                  <i class="fa-solid ${isRecognizing ? 'fa-stop' : 'fa-microphone'} text-3xl"></i>
+                  <span class="text-[11px] font-black">${isRecognizing ? '認識中…' : '話してみる'}</span>
+                </button>
+                <p class="text-xs font-bold text-gray-400">マイクをタップして韓国語で声に出してみよう！</p>
+              </div>
+              <div id="speaking-result" class="mt-4"></div>
+            ` : `
+              <div class="bg-amber-50 border-2 border-amber-100 rounded-2xl p-4 text-left">
+                <div class="text-xs font-black text-amber-800 mb-1"><i class="fa-solid fa-circle-info mr-1"></i>音声認識について</div>
+                <p class="text-xs font-bold text-amber-900/80 leading-relaxed">
+                  お使いのブラウザはマイク音声認識に非対応のようです。Chrome または Safari で開くと発音判定が使えます。上の「お手本を聴く」で声に出して練習してみよう！
+                </p>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function changeSpeakingDrill(delta) {
+      if (isRecognizing && recognitionInstance) {
+        try { recognitionInstance.stop(); } catch (e) {}
+      }
+      isRecognizing = false;
+      speakingIndex = (speakingIndex + delta + SPEAKING_DRILLS.length) % SPEAKING_DRILLS.length;
+      renderSpeakingTab(document.getElementById('main-content'));
+    }
+
+    function toggleSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      if (isRecognizing && recognitionInstance) {
+        try { recognitionInstance.stop(); } catch (e) {}
+        isRecognizing = false;
+        renderSpeakingTab(document.getElementById('main-content'));
+        return;
+      }
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'ko-KR';
+        rec.interimResults = false;
+        rec.maxAlternatives = 3;
+        recognitionInstance = rec;
+        isRecognizing = true;
+        renderSpeakingTab(document.getElementById('main-content'));
+
+        rec.onresult = (event) => {
+          isRecognizing = false;
+          const drill = SPEAKING_DRILLS[speakingIndex];
+          const results = Array.from(event.results[0]).map(r => r.transcript.replace(/[?!.,\s]/g, ''));
+          const target = drill.hangul.replace(/[?!.,\s]/g, '');
+          const matched = results.some(r => r.includes(target) || target.includes(r));
+
+          const resultBox = document.getElementById('speaking-result');
+          const micBtn = document.getElementById('mic-btn');
+          if (micBtn) {
+            micBtn.className = 'btn-3d btn-green w-24 h-24 rounded-full flex flex-col items-center justify-center gap-1 mb-3';
+            micBtn.innerHTML = '<i class="fa-solid fa-microphone text-3xl"></i><span class="text-[11px] font-black">話してみる</span>';
+          }
+
+          if (matched) {
+            playCorrectSound();
+            addXP(10);
+            if (resultBox) {
+              resultBox.innerHTML = `
+                <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-3.5 text-green-800 animate-pop">
+                  <div class="font-black text-sm mb-1"><i class="fa-solid fa-circle-check mr-1"></i>バッチリ通じたよ！ +10 XP</div>
+                  <div class="text-xs font-bold">認識された言葉：「<span class="kr-font">${results[0]}</span>」</div>
+                </div>
+              `;
+            }
+          } else {
+            playWrongSound();
+            if (resultBox) {
+              resultBox.innerHTML = `
+                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3.5 text-orange-800 animate-pop">
+                  <div class="font-black text-sm mb-1"><i class="fa-solid fa-rotate-right mr-1"></i>もう一回チャレンジ！</div>
+                  <div class="text-xs font-bold">認識された言葉：「<span class="kr-font">${results[0] || '（聞き取れませんでした）'}</span>」</div>
+                </div>
+              `;
+            }
+          }
+        };
+
+        rec.onerror = () => {
+          isRecognizing = false;
+          showToast('マイクの許可を確認してもう一度試してね');
+          renderSpeakingTab(document.getElementById('main-content'));
+        };
+
+        rec.onend = () => {
+          if (isRecognizing) {
+            isRecognizing = false;
+            renderSpeakingTab(document.getElementById('main-content'));
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        isRecognizing = false;
+        showToast('音声認識の開始に失敗しました');
+      }
+    }
+
+    /* --- タブ4: 修学旅行メモ --- */
+    function renderGuideTab(container) {
+      const clearedCount = appState.clearedStages.length;
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="bg-gradient-to-r from-indigo-500 to-pink-500 rounded-3xl p-4 text-white shadow-md">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-2xl">✈️</span>
+              <h2 class="text-base font-black">韓国修学旅行メモ＆豆知識</h2>
+            </div>
+            <p class="text-xs font-bold text-white/90">ステージをクリアすると、現地で役立つ裏ワザやハングルのコツがどんどん開放されるよ！</p>
+          </div>
+
+          ${GUIDE_LIST.map(item => {
+            const isUnlocked = clearedCount >= item.unlockStage;
+            if (!isUnlocked) {
+              return `
+                <div class="bg-gray-100 border-2 border-dashed border-gray-300 rounded-3xl p-4 flex items-center gap-3 text-gray-400">
+                  <div class="w-12 h-12 rounded-2xl bg-gray-200 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-lock text-lg"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-black text-gray-500">${item.badge}（ロック中）</div>
+                    <div class="text-[11px] font-bold">ステージを合計 ${item.unlockStage} つクリアすると開放！</div>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <article class="bg-white border-2 border-gray-100 rounded-3xl p-4 shadow-sm">
+                <span class="inline-block text-[10px] font-black bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full mb-2">${item.badge}</span>
+                <h3 class="text-sm font-black text-gray-800 mb-2">${item.title}</h3>
+                <p class="text-xs font-bold text-gray-600 leading-relaxed whitespace-pre-line">${item.content}</p>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 7. レッスン実行エンジン（Duolingo風フルスクリーンモーダル）
+     *************************************************************************/
+    let activeLesson = null;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startLesson(stageId) {
+      const stage = STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+
+      activeLesson = {
+        stage,
+        qIndex: 0,
+        selectedOption: null,
+        selectedTiles: [],
+        availableTiles: [],
+        matchState: null,
+        checked: false,
+        isCorrect: false,
+        correctCount: 0
+      };
+
+      const overlay = document.getElementById('lesson-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      updateLessonComboBadge();
+      renderLessonQuestion();
+    }
+
+    function updateLessonComboBadge() {
+      const badge = document.getElementById('lesson-combo-badge');
+      const numEl = document.getElementById('lesson-combo-num');
+      if (!badge || !numEl) return;
+      if (appState.currentCombo >= 2) {
+        numEl.textContent = `${appState.currentCombo}連続!`;
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }
+    }
+
+    function recordLessonAnswer(isCorrect) {
+      if (isCorrect) {
+        appState.currentCombo += 1;
+        if (appState.currentCombo > appState.bestCombo) {
+          appState.bestCombo = appState.currentCombo;
+        }
+      } else {
+        appState.currentCombo = 0;
+      }
+      saveState();
+      updateLessonComboBadge();
+    }
+
+    function closeLesson() {
+      const overlay = document.getElementById('lesson-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      activeLesson = null;
+      if (appState.currentTab === 'lessons') {
+        renderLessonsTab(document.getElementById('main-content'));
+      }
+    }
+
+    function renderLessonQuestion() {
+      if (!activeLesson) return;
+      const { stage, qIndex } = activeLesson;
+      const q = stage.questions[qIndex];
+
+      activeLesson.selectedOption = null;
+      activeLesson.selectedTiles = [];
+      activeLesson.matchState = null;
+      activeLesson.checked = false;
+      if (q.type === 'order') {
+        activeLesson.availableTiles = q.tiles.map((text, idx) => ({ id: idx, text, used: false }));
+      }
+
+      const pct = Math.round((qIndex / stage.questions.length) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
+      document.getElementById('lesson-step-text').textContent = `${qIndex + 1}/${stage.questions.length}`;
+
+      const body = document.getElementById('lesson-body');
+      const footer = document.getElementById('lesson-footer');
+
+      footer.className = 'p-4 border-t-2 border-gray-100 bg-white';
+      footer.innerHTML = `
+        <button id="lesson-check-btn" onclick="checkCurrentAnswer()" disabled class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base tracking-wider disabled:opacity-40 disabled:cursor-not-allowed">
+          確認する
+        </button>
+      `;
+
+      if (q.type === 'listen') {
+        body.innerHTML = `
+          <div class="animate-pop flex-1 flex flex-col">
+            <span class="inline-block w-fit text-[10px] font-black text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full mb-2">リスニング</span>
+            <h2 class="text-lg font-black text-gray-800 mb-5">${q.prompt}</h2>
+            <div class="flex justify-center my-4">
+              <button onclick="speakKorean('${q.audioText}')" class="btn-3d btn-blue w-24 h-24 rounded-3xl flex flex-col items-center justify-center gap-1">
+                <i class="fa-solid fa-volume-high text-3xl"></i>
+                <span class="text-[11px] font-black">聴く</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              ${q.options.map((opt, idx) => `
+                <button onclick="selectLessonOption(${idx})" data-opt="${idx}" class="lesson-opt btn-3d btn-white p-3.5 rounded-2xl text-center">
+                  <div class="kr-font text-lg font-black">${opt.hangul}</div>
+                  <div class="text-[11px] font-bold text-gray-400 mt-0.5">${opt.reading}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakKorean(q.audioText), 250);
+      } else if (q.type === 'meaning') {
+        body.innerHTML = `
+          <div class="animate-pop flex-1 flex flex-col">
+            <span class="inline-block w-fit text-[10px] font-black text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full mb-2">意味・読み方を選ぼう</span>
+            <h2 class="text-lg font-black text-gray-800 mb-5">${q.prompt}</h2>
+            <div class="bg-indigo-50/60 border-2 border-indigo-100 rounded-3xl p-5 text-center mb-6">
+              <div class="kr-font text-3xl font-black text-gray-800">${q.hangul}</div>
+              ${q.reading ? `<div class="text-sm font-extrabold text-indigo-600 mt-1">${q.reading}</div>` : ''}
+              <button onclick="speakKorean('${q.hangul}')" class="mt-3 inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 bg-white px-3 py-1.5 rounded-xl shadow-sm">
+                <i class="fa-solid fa-volume-high"></i> 発音を聴く
+              </button>
+            </div>
+            <div class="space-y-3">
+              ${q.options.map((opt, idx) => `
+                <button onclick="selectLessonOption(${idx})" data-opt="${idx}" class="lesson-opt btn-3d btn-white w-full py-3.5 px-4 rounded-2xl text-left font-extrabold text-sm">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakKorean(q.hangul), 250);
+      } else if (q.type === 'fill') {
+        body.innerHTML = `
+          <div class="animate-pop flex-1 flex flex-col">
+            <span class="inline-block w-fit text-[10px] font-black text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full mb-2">穴埋めクイズ</span>
+            <h2 class="text-lg font-black text-gray-800 mb-3">${q.prompt}</h2>
+            <div class="bg-amber-50 border-2 border-amber-100 rounded-2xl p-4 mb-5">
+              <div class="text-xs font-bold text-amber-700 mb-2">${q.jpPrompt}</div>
+              <div class="kr-font text-2xl font-black text-gray-800 flex flex-wrap items-center gap-1">
+                <span>${q.sentenceBefore}</span>
+                <span id="fill-blank-slot" class="inline-block min-w-[56px] text-center px-3 py-0.5 border-b-4 border-indigo-400 text-indigo-600 bg-white rounded-lg">？</span>
+                <span>${q.sentenceAfter}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${q.options.map((opt, idx) => `
+                <button onclick="selectFillOption(${idx})" data-opt="${idx}" class="lesson-opt btn-3d btn-white p-3.5 rounded-2xl text-center">
+                  <div class="kr-font text-xl font-black">${opt.hangul}</div>
+                  <div class="text-[11px] font-bold text-gray-400 mt-0.5">${opt.reading}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'match') {
+        activeLesson.matchState = {
+          leftItems: shuffleArray(q.pairs.map((p, idx) => ({ id: idx, hangul: p.hangul, reading: p.reading }))),
+          rightItems: shuffleArray(q.pairs.map((p, idx) => ({ id: idx, jp: p.jp }))),
+          selectedLeft: null,
+          selectedRight: null,
+          matchedIds: [],
+          wrongFlash: null
+        };
+        body.innerHTML = `
+          <div class="animate-pop flex-1 flex flex-col">
+            <span class="inline-block w-fit text-[10px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full mb-2">ペア合わせ</span>
+            <h2 class="text-lg font-black text-gray-800 mb-1">${q.prompt}</h2>
+            <p class="text-xs font-bold text-gray-400 mb-4">ハングルをタップすると発音が聴けるよ！</p>
+            <div id="match-grid" class="grid grid-cols-2 gap-3 flex-1 items-start"></div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <div class="text-center text-xs font-extrabold text-gray-400 py-2">
+            すべてのペアを合わせると自動でクリア！
+          </div>
+        `;
+        renderMatchGrid();
+      } else if (q.type === 'order') {
+        body.innerHTML = `
+          <div class="animate-pop flex-1 flex flex-col">
+            <span class="inline-block w-fit text-[10px] font-black text-pink-600 bg-pink-50 px-2.5 py-0.5 rounded-full mb-2">並べ替え</span>
+            <h2 class="text-lg font-black text-gray-800 mb-2">${q.prompt}</h2>
+            <div class="bg-indigo-50 border-2 border-indigo-100 rounded-2xl p-4 mb-5 flex items-center justify-between">
+              <span class="font-black text-base text-indigo-800">${q.jpPrompt}</span>
+              <button onclick="speakKorean('${q.audioText}')" class="w-10 h-10 rounded-xl bg-white text-indigo-500 shadow-sm flex items-center justify-center shrink-0" title="ヒント音声">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+
+            <div id="order-answer-box" class="min-h-[76px] border-2 border-dashed border-gray-300 rounded-2xl p-3 flex flex-wrap gap-2 items-center bg-gray-50 mb-6">
+              <span class="text-xs font-bold text-gray-400">下のカードをタップして並べよう</span>
+            </div>
+            <div id="order-tile-pool" class="flex flex-wrap gap-2.5 justify-center"></div>
+          </div>
+        `;
+        renderOrderTiles();
+      }
+    }
+
+    function selectLessonOption(idx) {
+      if (!activeLesson || activeLesson.checked) return;
+      activeLesson.selectedOption = idx;
+      document.querySelectorAll('.lesson-opt').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.opt) === idx);
+      });
+      const checkBtn = document.getElementById('lesson-check-btn');
+      if (checkBtn) checkBtn.disabled = false;
+    }
+
+    function selectFillOption(idx) {
+      if (!activeLesson || activeLesson.checked) return;
+      const q = activeLesson.stage.questions[activeLesson.qIndex];
+      activeLesson.selectedOption = idx;
+      document.querySelectorAll('.lesson-opt').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.opt) === idx);
+      });
+      const slot = document.getElementById('fill-blank-slot');
+      if (slot && q.options[idx]) {
+        slot.textContent = q.options[idx].hangul;
+        speakKorean(q.options[idx].hangul);
+      }
+      const checkBtn = document.getElementById('lesson-check-btn');
+      if (checkBtn) checkBtn.disabled = false;
+    }
+
+    function renderMatchGrid() {
+      const grid = document.getElementById('match-grid');
+      if (!grid || !activeLesson || !activeLesson.matchState) return;
+      const ms = activeLesson.matchState;
+
+      const leftHtml = ms.leftItems.map(item => {
+        const isMatched = ms.matchedIds.includes(item.id);
+        const isSelected = ms.selectedLeft === item.id;
+        const isWrong = ms.wrongFlash && ms.wrongFlash.left === item.id;
+        let stateClass = 'btn-white';
+        if (isMatched) stateClass = 'bg-green-50 border-2 border-green-200 text-green-400 opacity-50 cursor-default shadow-none';
+        else if (isWrong) stateClass = 'bg-red-50 border-2 border-red-400 text-red-600 animate-shake';
+        else if (isSelected) stateClass = 'btn-white selected';
+
+        return `
+          <button onclick="tapMatchCard('left', ${item.id}, '${item.hangul}')" ${isMatched ? 'disabled' : ''} class="btn-3d ${stateClass} w-full py-3.5 px-2 rounded-2xl text-center">
+            <div class="kr-font text-lg font-black leading-tight">${item.hangul}</div>
+            <div class="text-[10px] font-bold ${isMatched ? 'text-green-400' : 'text-gray-400'} mt-0.5">${item.reading}</div>
+          </button>
+        `;
+      }).join('');
+
+      const rightHtml = ms.rightItems.map(item => {
+        const isMatched = ms.matchedIds.includes(item.id);
+        const isSelected = ms.selectedRight === item.id;
+        const isWrong = ms.wrongFlash && ms.wrongFlash.right === item.id;
+        let stateClass = 'btn-white';
+        if (isMatched) stateClass = 'bg-green-50 border-2 border-green-200 text-green-400 opacity-50 cursor-default shadow-none';
+        else if (isWrong) stateClass = 'bg-red-50 border-2 border-red-400 text-red-600 animate-shake';
+        else if (isSelected) stateClass = 'btn-white selected';
+
+        return `
+          <button onclick="tapMatchCard('right', ${item.id}, '')" ${isMatched ? 'disabled' : ''} class="btn-3d ${stateClass} w-full py-4 px-2 rounded-2xl text-center font-extrabold text-xs min-h-[66px] flex items-center justify-center">
+            ${item.jp}
+          </button>
+        `;
+      }).join('');
+
+      grid.innerHTML = `<div class="space-y-3">${leftHtml}</div><div class="space-y-3">${rightHtml}</div>`;
+    }
+
+    function tapMatchCard(side, id, hangul) {
+      if (!activeLesson || activeLesson.checked || !activeLesson.matchState) return;
+      const ms = activeLesson.matchState;
+      if (ms.matchedIds.includes(id) || ms.wrongFlash) return;
+
+      if (side === 'left') {
+        ms.selectedLeft = id;
+        if (hangul) speakKorean(hangul);
+      } else {
+        ms.selectedRight = id;
+      }
+
+      if (ms.selectedLeft !== null && ms.selectedRight !== null) {
+        if (ms.selectedLeft === ms.selectedRight) {
+          playCorrectSound();
+          ms.matchedIds.push(ms.selectedLeft);
+          ms.selectedLeft = null;
+          ms.selectedRight = null;
+          renderMatchGrid();
+
+          const q = activeLesson.stage.questions[activeLesson.qIndex];
+          if (ms.matchedIds.length === q.pairs.length) {
+            activeLesson.checked = true;
+            activeLesson.isCorrect = true;
+            activeLesson.correctCount += 1;
+            recordLessonAnswer(true);
+            const comboText = appState.currentCombo >= 2 ? `<span class="ml-1.5 text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">🔥 ${appState.currentCombo}連続正解!</span>` : '';
+            const footer = document.getElementById('lesson-footer');
+            footer.className = 'p-4 border-t-2 border-green-200 bg-green-50';
+            footer.innerHTML = `
+              <div class="flex items-center flex-wrap gap-1 text-green-700 font-black text-base mb-1.5">
+                <i class="fa-solid fa-circle-check text-xl"></i> 全ペア達成！パーフェクト！${comboText}
+              </div>
+              ${q.note ? `<div class="text-xs font-bold text-green-800/80 mb-3 leading-relaxed"><i class="fa-solid fa-lightbulb mr-1"></i>${q.note}</div>` : '<div class="mb-2"></div>'}
+              <button onclick="nextLessonStep()" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base">次へ進む</button>
+            `;
+          }
+        } else {
+          playWrongSound();
+          ms.wrongFlash = { left: ms.selectedLeft, right: ms.selectedRight };
+          renderMatchGrid();
+          setTimeout(() => {
+            if (!activeLesson || !activeLesson.matchState) return;
+            activeLesson.matchState.wrongFlash = null;
+            activeLesson.matchState.selectedLeft = null;
+            activeLesson.matchState.selectedRight = null;
+            renderMatchGrid();
+          }, 420);
+        }
+      } else {
+        renderMatchGrid();
+      }
+    }
+
+    function renderOrderTiles() {
+      if (!activeLesson) return;
+      const q = activeLesson.stage.questions[activeLesson.qIndex];
+      const answerBox = document.getElementById('order-answer-box');
+      const poolBox = document.getElementById('order-tile-pool');
+      if (!answerBox || !poolBox) return;
+
+      if (activeLesson.selectedTiles.length === 0) {
+        answerBox.innerHTML = `<span class="text-xs font-bold text-gray-400">下のカードをタップして並べよう</span>`;
+      } else {
+        answerBox.innerHTML = activeLesson.selectedTiles.map((tile, idx) => `
+          <button onclick="removeOrderTile(${idx})" class="btn-3d btn-white selected px-3.5 py-2 rounded-xl text-center">
+            <div class="kr-font text-base font-black leading-tight">${tile.text}</div>
+            ${q.readingMap && q.readingMap[tile.text] ? `<div class="text-[10px] font-bold text-sky-600">${q.readingMap[tile.text]}</div>` : ''}
+          </button>
+        `).join('');
+      }
+
+      poolBox.innerHTML = activeLesson.availableTiles.map(tile => `
+        <button onclick="selectOrderTile(${tile.id})" ${tile.used ? 'disabled' : ''} class="btn-3d btn-white px-4 py-2.5 rounded-xl text-center ${tile.used ? 'opacity-25 cursor-default shadow-none' : ''}">
+          <div class="kr-font text-base font-black leading-tight">${tile.text}</div>
+          ${q.readingMap && q.readingMap[tile.text] ? `<div class="text-[10px] font-bold text-gray-400">${q.readingMap[tile.text]}</div>` : ''}
+        </button>
+      `).join('');
+
+      const checkBtn = document.getElementById('lesson-check-btn');
+      if (checkBtn) checkBtn.disabled = activeLesson.selectedTiles.length === 0;
+    }
+
+    function selectOrderTile(tileId) {
+      if (!activeLesson || activeLesson.checked) return;
+      const tile = activeLesson.availableTiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+      tile.used = true;
+      activeLesson.selectedTiles.push(tile);
+      speakKorean(tile.text);
+      renderOrderTiles();
+    }
+
+    function removeOrderTile(selectedIdx) {
+      if (!activeLesson || activeLesson.checked) return;
+      const removed = activeLesson.selectedTiles.splice(selectedIdx, 1)[0];
+      if (removed) {
+        const orig = activeLesson.availableTiles.find(t => t.id === removed.id);
+        if (orig) orig.used = false;
+      }
+      renderOrderTiles();
+    }
+
+    function checkCurrentAnswer() {
+      if (!activeLesson || activeLesson.checked) return;
+      const q = activeLesson.stage.questions[activeLesson.qIndex];
+      let isCorrect = false;
+      let correctText = '';
+
+      if (q.type === 'listen') {
+        isCorrect = activeLesson.selectedOption === q.answerIndex;
+        const ans = q.options[q.answerIndex];
+        correctText = `${ans.hangul}（${ans.reading} / ${ans.jp}）`;
+      } else if (q.type === 'meaning') {
+        isCorrect = activeLesson.selectedOption === q.answerIndex;
+        correctText = q.options[q.answerIndex];
+      } else if (q.type === 'fill') {
+        isCorrect = activeLesson.selectedOption === q.answerIndex;
+        const ans = q.options[q.answerIndex];
+        correctText = `${ans.hangul}（${ans.reading}）`;
+        if (q.audioText) speakKorean(q.audioText);
+      } else if (q.type === 'order') {
+        const userAns = activeLesson.selectedTiles.map(t => t.text).join('');
+        const targetAns = q.answer.join('');
+        isCorrect = userAns === targetAns;
+        correctText = q.answer.join(' ');
+        if (isCorrect) speakKorean(q.audioText);
+      }
+
+      activeLesson.checked = true;
+      activeLesson.isCorrect = isCorrect;
+      recordLessonAnswer(isCorrect);
+      if (isCorrect) {
+        activeLesson.correctCount += 1;
+        playCorrectSound();
+      } else {
+        playWrongSound();
+      }
+
+      const noteHtml = q.note
+        ? `<div class="text-xs font-bold ${isCorrect ? 'text-green-800/80' : 'text-red-800/80'} bg-white/70 rounded-xl p-2.5 mb-3 leading-relaxed"><i class="fa-solid fa-lightbulb mr-1"></i>${q.note}</div>`
+        : '';
+
+      const footer = document.getElementById('lesson-footer');
+      if (isCorrect) {
+        const comboText = appState.currentCombo >= 2
+          ? `<span class="ml-1.5 text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">🔥 ${appState.currentCombo}連続正解!</span>`
+          : '';
+        footer.className = 'p-4 border-t-2 border-green-200 bg-green-50';
+        footer.innerHTML = `
+          <div class="flex items-center flex-wrap gap-1 text-green-700 font-black text-base mb-2">
+            <i class="fa-solid fa-circle-check text-xl"></i> すごい！正解！${comboText}
+          </div>
+          ${noteHtml}
+          <button onclick="nextLessonStep()" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base">次へ進む</button>
+        `;
+      } else {
+        footer.className = 'p-4 border-t-2 border-red-200 bg-red-50';
+        footer.innerHTML = `
+          <div class="text-red-600 font-black text-sm mb-1">
+            <i class="fa-solid fa-circle-xmark mr-1"></i> おしい！正解は：
+          </div>
+          <div class="kr-font text-red-700 font-extrabold text-sm mb-2">${correctText}</div>
+          ${noteHtml}
+          <button onclick="nextLessonStep()" class="btn-3d btn-red w-full py-3.5 rounded-2xl font-black text-base">次へ進む</button>
+        `;
+      }
+    }
+
+    function nextLessonStep() {
+      if (!activeLesson) return;
+      activeLesson.qIndex += 1;
+      if (activeLesson.qIndex < activeLesson.stage.questions.length) {
+        renderLessonQuestion();
+      } else {
+        renderLessonComplete();
+      }
+    }
+
+    function renderLessonComplete() {
+      if (!activeLesson) return;
+      const { stage, correctCount } = activeLesson;
+      const total = stage.questions.length;
+      const accuracy = Math.round((correctCount / total) * 100);
+      const earnedXP = correctCount * 10 + 20;
+
+      const prevTiger = getTigerInfo(appState.xp).current;
+      if (!appState.clearedStages.includes(stage.id)) {
+        appState.clearedStages.push(stage.id);
+      }
+      addXP(earnedXP);
+      const newTiger = getTigerInfo(appState.xp).current;
+      const didLevelUp = newTiger.level > prevTiger.level;
+      playCorrectSound();
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      document.getElementById('lesson-step-text').textContent = '完了!';
+
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center text-center animate-pop">
+          ${didLevelUp ? `
+            <div class="w-full bg-gradient-to-r from-amber-100 to-pink-50 border-2 border-amber-300 rounded-3xl p-4 mb-4 animate-pop">
+              <div class="text-xs font-black text-amber-700 mb-1">✨ ホランイが進化したよ！ ✨</div>
+              <div class="flex justify-center my-1">${renderTigerSVG(newTiger.level, 'w-24 h-24')}</div>
+              <div class="text-lg font-black text-gray-800">Lv.${newTiger.level} ${newTiger.name}</div>
+              <div class="text-[11px] font-bold text-pink-600">${newTiger.badge} にランクアップ！</div>
+            </div>
+          ` : `
+            <div class="mb-3">${renderTigerSVG(newTiger.level, 'w-24 h-24')}</div>
+          `}
+          <h2 class="text-2xl font-black text-gray-800 mb-1">Stage ${stage.id} クリア！</h2>
+          <p class="text-sm font-bold text-gray-500 mb-5">${stage.title}</p>
+
+          <div class="grid grid-cols-3 gap-2.5 w-full mb-5">
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+              <div class="text-[10px] font-black text-amber-600 mb-1">獲得 XP</div>
+              <div class="text-xl font-black text-amber-500">+${earnedXP}</div>
+            </div>
+            <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-3">
+              <div class="text-[10px] font-black text-green-600 mb-1">正答率</div>
+              <div class="text-xl font-black text-green-600">${accuracy}%</div>
+            </div>
+            <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
+              <div class="text-[10px] font-black text-orange-600 mb-1">最高連続</div>
+              <div class="text-xl font-black text-orange-500">🔥${appState.bestCombo}</div>
+            </div>
+          </div>
+
+          <p class="text-xs font-bold text-indigo-600 bg-indigo-50 px-4 py-2.5 rounded-2xl">
+            <i class="fa-solid fa-plane-departure mr-1"></i>「修学旅行メモ」タブもチェックしてみよう！
+          </p>
+        </div>
+      `;
+
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'p-4 border-t-2 border-gray-100 bg-white';
+      footer.innerHTML = `
+        <button onclick="closeLesson()" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-base">
+          マップに戻る
+        </button>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. 初期化処理
+     *************************************************************************/
+    window.onload = function () {
+      cachedKoVoice = pickBestKoreanVoice();
+      updateHeaderStats();
+      switchTab(appState.currentTab || 'lessons');
+    };
+  </script>
+</body>
+</html>
